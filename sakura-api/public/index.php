@@ -948,6 +948,75 @@ function fetch_ga_location(array $config, int $days): array
     return ['days' => $days, 'note' => '地域は GA が IP アドレスから推定したもの。(not set) は推定できなかった分', 'countries' => $countryOut, 'cities' => $cityOut];
 }
 
+/**
+ * ページ別の閲覧と、入口になったページ（ランディングページ）。
+ * キャラ紹介ページ /c/{キャラ}_{性別}（/en/c/...・/pt/c/... も）はページ別にすると診断結果のキャラ別の集計になるため
+ * （Strava API Policy 5.4）、ページ別では取らず、除外したうえで合計を別に1行として出す。図鑑 /c はキャラを含まないのでページ別に出す。
+ * pagePath / landingPage にはクエリ（?data= など）は含まれない
+ */
+function fetch_ga_pages(array $config, int $days): array
+{
+    $charPages = '^(/en|/pt)?/c/.+';
+    $notChar = static fn(string $field) => ['notExpression' => ['filter' => [
+        'fieldName' => $field, 'stringFilter' => ['matchType' => 'FULL_REGEXP', 'value' => $charPages],
+    ]]];
+    $onlyChar = static fn(string $field) => ['filter' => [
+        'fieldName' => $field, 'stringFilter' => ['matchType' => 'FULL_REGEXP', 'value' => $charPages],
+    ]];
+    [$pages, $pagesChar, $landing, $landingChar] = ga_batch_reports($config, [
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => [['name' => 'pagePath']],
+            'metrics' => [['name' => 'screenPageViews'], ['name' => 'activeUsers']],
+            'dimensionFilter' => $notChar('pagePath'),
+            'orderBys' => [['metric' => ['metricName' => 'screenPageViews'], 'desc' => true]],
+            'limit' => 30,
+        ],
+        [
+            'dateRanges' => ga_date_range($days),
+            'metrics' => [['name' => 'screenPageViews'], ['name' => 'activeUsers']],
+            'dimensionFilter' => $onlyChar('pagePath'),
+        ],
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => [['name' => 'landingPage']],
+            'metrics' => [['name' => 'sessions'], ['name' => 'activeUsers']],
+            'dimensionFilter' => $notChar('landingPage'),
+            'orderBys' => [['metric' => ['metricName' => 'sessions'], 'desc' => true]],
+            'limit' => 30,
+        ],
+        [
+            'dateRanges' => ga_date_range($days),
+            'metrics' => [['name' => 'sessions'], ['name' => 'activeUsers']],
+            'dimensionFilter' => $onlyChar('landingPage'),
+        ],
+    ]);
+    $pageOut = [];
+    foreach (ga_rows($pages) as $path => [$views, $users]) {
+        $pageOut[] = ['page' => (string) $path, 'views' => $views, 'users' => $users];
+    }
+    $c = ga_rows($pagesChar)[''] ?? [0, 0];
+    if ($c[0] > 0) {
+        $pageOut[] = ['page' => '/c/{キャラ}（キャラ紹介ページの合計）', 'views' => $c[0], 'users' => $c[1]];
+    }
+    usort($pageOut, static fn($a, $b) => $b['views'] <=> $a['views']);
+    $landingOut = [];
+    foreach (ga_rows($landing) as $path => [$sessions, $users]) {
+        $landingOut[] = ['landing_page' => (string) $path, 'sessions' => $sessions, 'users' => $users];
+    }
+    $lc = ga_rows($landingChar)[''] ?? [0, 0];
+    if ($lc[0] > 0) {
+        $landingOut[] = ['landing_page' => '/c/{キャラ}（キャラ紹介ページの合計）', 'sessions' => $lc[0], 'users' => $lc[1]];
+    }
+    usort($landingOut, static fn($a, $b) => $b['sessions'] <=> $a['sessions']);
+    return [
+        'days' => $days,
+        'note' => 'キャラ紹介ページ /c/{キャラ} は Strava 規約によりページ別にせず合計の1行にまとめている。URL のクエリ（?data= など）は含まない',
+        'pages' => $pageOut,
+        'landing_pages' => $landingOut,
+    ];
+}
+
 /** 日別のユーザー数と主要イベント数（古い順） */
 function fetch_ga_trend(array $config, int $days): array
 {
@@ -1112,6 +1181,14 @@ function mcp_tools(): array
             'annotations' => $readOnly,
         ],
         [
+            'name' => 'ga_pages',
+            'title' => 'VeloAva ページ別の閲覧と入口（GA4）',
+            'description' => 'ページ別の閲覧数・ユーザー数（上位30）と、入口になったページ（ランディングページ）別のセッション・ユーザー数。'
+                . 'キャラ紹介ページ /c/{キャラ} は Strava 規約によりページ別にせず合計の1行にまとめる。',
+            'inputSchema' => ['type' => 'object', 'properties' => ['days' => $days(7)]],
+            'annotations' => $readOnly,
+        ],
+        [
             'name' => 'ga_trend',
             'title' => 'VeloAva 日別の推移（GA4）',
             'description' => '日別のアクティブユーザー数と diagnosis_start / share_x / share_inflow / share_page_cta の回数。古い順。',
@@ -1149,6 +1226,8 @@ function mcp_call_tool(array $config, string $name, array $args): array
             return fetch_ga_predicted_types($config, parse_days($args['days'] ?? null, 28));
         case 'ga_location':
             return fetch_ga_location($config, parse_days($args['days'] ?? null, 28));
+        case 'ga_pages':
+            return fetch_ga_pages($config, parse_days($args['days'] ?? null, 7));
         case 'ga_trend':
             return fetch_ga_trend($config, parse_days($args['days'] ?? null, 14));
     }
@@ -1310,6 +1389,8 @@ try {
         send_json(200, fetch_ga_predicted_types($config, parse_days($days, 28)));
     } elseif ($requestPath === '/ga/location') {
         send_json(200, fetch_ga_location($config, parse_days($days, 28)));
+    } elseif ($requestPath === '/ga/pages') {
+        send_json(200, fetch_ga_pages($config, parse_days($days, 7)));
     } elseif ($requestPath === '/ga/trend') {
         send_json(200, fetch_ga_trend($config, parse_days($days, 14)));
     }
