@@ -901,6 +901,53 @@ function fetch_ga_predicted_types(array $config, int $days): array
     return ['days' => $days, 'rows' => $rows];
 }
 
+/**
+ * 国・都市別のユーザー数と、国別の診断開始ユーザー数。
+ * 地域は GA が IP アドレスから推定したもので、Strava 由来のデータではない（API Policy 5.4 の対象外）。
+ * 都市は人数の多い順に上位 20 まで
+ */
+function fetch_ga_location(array $config, int $days): array
+{
+    [$countries, $cities, $diag] = ga_batch_reports($config, [
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => [['name' => 'country']],
+            'metrics' => [['name' => 'activeUsers'], ['name' => 'newUsers'], ['name' => 'sessions']],
+        ],
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => [['name' => 'country'], ['name' => 'city']],
+            'metrics' => [['name' => 'activeUsers']],
+            'orderBys' => [['metric' => ['metricName' => 'activeUsers'], 'desc' => true]],
+            'limit' => 20,
+        ],
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => [['name' => 'country']],
+            'metrics' => [['name' => 'totalUsers']],
+            'dimensionFilter' => ga_event_filter(['diagnosis_start']),
+        ],
+    ]);
+    $diagByCountry = ga_rows($diag);
+    $countryOut = [];
+    foreach (ga_rows($countries) as $country => [$active, $new, $sessions]) {
+        $countryOut[] = [
+            'country' => (string) $country,
+            'active_users' => $active,
+            'new_users' => $new,
+            'sessions' => $sessions,
+            'diagnosis_start_users' => $diagByCountry[$country][0] ?? 0,
+        ];
+    }
+    usort($countryOut, static fn($a, $b) => $b['active_users'] <=> $a['active_users']);
+    $cityOut = [];
+    foreach (ga_rows($cities) as $key => [$active]) {
+        [$country, $city] = explode('|', (string) $key, 2);
+        $cityOut[] = ['country' => $country, 'city' => $city, 'active_users' => $active];
+    }
+    return ['days' => $days, 'note' => '地域は GA が IP アドレスから推定したもの。(not set) は推定できなかった分', 'countries' => $countryOut, 'cities' => $cityOut];
+}
+
 /** 日別のユーザー数と主要イベント数（古い順） */
 function fetch_ga_trend(array $config, int $days): array
 {
@@ -1057,6 +1104,14 @@ function mcp_tools(): array
             'annotations' => $readOnly,
         ],
         [
+            'name' => 'ga_location',
+            'title' => 'VeloAva 地域別の利用（GA4）',
+            'description' => '国別のアクティブユーザー・新規ユーザー・セッション・診断開始ユーザー数と、都市別のアクティブユーザー（上位20）。'
+                . '地域は GA が IP アドレスから推定したもので、Strava のデータではない。',
+            'inputSchema' => ['type' => 'object', 'properties' => ['days' => $days(28)]],
+            'annotations' => $readOnly,
+        ],
+        [
             'name' => 'ga_trend',
             'title' => 'VeloAva 日別の推移（GA4）',
             'description' => '日別のアクティブユーザー数と diagnosis_start / share_x / share_inflow / share_page_cta の回数。古い順。',
@@ -1092,6 +1147,8 @@ function mcp_call_tool(array $config, string $name, array $args): array
             return fetch_ga_funnel($config, parse_days($args['days'] ?? null, 7));
         case 'ga_predicted_types':
             return fetch_ga_predicted_types($config, parse_days($args['days'] ?? null, 28));
+        case 'ga_location':
+            return fetch_ga_location($config, parse_days($args['days'] ?? null, 28));
         case 'ga_trend':
             return fetch_ga_trend($config, parse_days($args['days'] ?? null, 14));
     }
@@ -1251,6 +1308,8 @@ try {
         send_json(200, fetch_ga_funnel($config, parse_days($days, 7)));
     } elseif ($requestPath === '/ga/predicted-types') {
         send_json(200, fetch_ga_predicted_types($config, parse_days($days, 28)));
+    } elseif ($requestPath === '/ga/location') {
+        send_json(200, fetch_ga_location($config, parse_days($days, 28)));
     } elseif ($requestPath === '/ga/trend') {
         send_json(200, fetch_ga_trend($config, parse_days($days, 14)));
     }
