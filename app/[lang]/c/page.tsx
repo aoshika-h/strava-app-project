@@ -49,7 +49,8 @@ export default function TypesIndexPage({ params }: { params: { lang: string } })
                       <Link
                         href={localePath(lang, `/c/${shareSlug(c.id, sex)}`)}
                         data-ga-event="ui_click"
-                        data-ga-id="types_card"
+                        // 押されたキャラ（見に来た人自身の興味）を記録する。診断結果ではないので Strava のデータには当たらない
+                        data-ga-id={`types_card:${shareSlug(c.id, sex)}`}
                         className="block p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                       >
                         <Image src={`/characters/${c.id}_${sex}.png`} alt={v.name} width={330} height={280} sizes="(min-width: 768px) 420px, 45vw" className="w-full h-auto rounded-xl" />

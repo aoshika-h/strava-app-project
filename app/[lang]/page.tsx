@@ -125,7 +125,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
               key={c.id}
               href={localePath(lang, `/c/${c.id}_male`)}
               data-ga-event="ui_click"
-              data-ga-id="top_type_card"
+              data-ga-id={`top_type_card:${c.id}_male`}
               className="block bg-white/5 border border-white/10 rounded-2xl overflow-hidden hover:bg-white/8 transition-colors group"
             >
               {/* 顔部分のクロップ表示 */}

@@ -99,6 +99,24 @@ async function run(browser) {
     await page.close()
   }
 
+  // 図鑑: 押したキャラが button_id に入る（見に来た人の興味。診断結果ではない）
+  {
+    const { page, pushes } = await openPage(browser, '/c')
+    await page.click('a[href="/c/climber_female"]', { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check('図鑑: キャラを押すと ui_click（button_id=types_card:climber_female）', e?.[2]?.button_id === 'types_card:climber_female', show(pushes))
+    await page.close()
+  }
+  {
+    const { page, pushes } = await openPage(browser, '/c/climber_female')
+    await page.click('a[href="/c/sprinter_female"]', { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check('キャラ紹介: ほかのタイプを押すと押したキャラが入る（表示中のキャラは入らない）', e?.[2]?.button_id === 'c_other_type:sprinter_female', show(pushes))
+    await page.close()
+  }
+
   // 404 ページ: GA が初期化され、「トップへ」のリンクで ui_click
   {
     const { page, pushes, errors } = await openPage(browser, '/en/no-such-page')

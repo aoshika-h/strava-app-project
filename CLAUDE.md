@@ -193,7 +193,7 @@ Strava認証ではXやLINEのアプリ内ブラウザからStravaアプリ・Saf
 | `share_card` | 結果ページの保存・共有ボタン | `method` = share / download |
 | `retry_diagnosis` | 結果ページの「もう一度診断する」 | なし |
 | `share_page_cta` | キャラ紹介ページ（`/c/...`）の「あなたも診断する」 | 下のボタンだけ `button_id` = bottom |
-| `ui_click` | その他のリンク | `button_id` |
+| `ui_click` | その他のリンク | `button_id`。キャラへのリンク（図鑑 `types_card`・トップのタイプのカード `top_type_card`・キャラ紹介ページの `c_other_variant`／`c_other_type`）は `{ID}:{characterId}_{sex}` で押したキャラを入れる。押したキャラは見に来た人の興味で診断結果ではないので可。**キャラ紹介ページの閲覧数をキャラ別に数えるのは不可**（シェアから来た人の分が診断結果のキャラ別の集計になる。sakura-api も `/c/{キャラ}` は合計1行） |
 
 **投稿文**: `/api/share/x` は `p`（診断前にユーザーが選んだ予想。ユーザー自身の入力）があれば、投稿文に「予想どおり」「予想と違った」を入れる（`share.postTextHit`・`postTextMiss`）。キャラ紹介ページの `<title>` はタイプの説明（検索向け）、`og:title` は「私のサイクリストタイプは〜」（Xのカード向け）と分けている。
 
