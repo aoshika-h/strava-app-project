@@ -112,7 +112,8 @@ export default function ResultView({
         </div>
 
         {/* ライドの数値から組み立てた一言コメント（本人だけに表示） */}
-        <div data-ga-section="insights"><InsightsCard insights={insights} accentColor={character.accentColor} /></div>
+        {/* コメントが0件の人は包まない（空のブロックが「見られなかった」と記録され、診断データの手がかりになるのを防ぐ） */}
+        {insights.length > 0 && <div data-ga-section="insights"><InsightsCard insights={insights} accentColor={character.accentColor} /></div>}
 
         {/* キャラクター変化（前回診断がある場合のみ表示） */}
         {prevResult && <div data-ga-section="evolution"><EvolutionCard lang={lang} prev={prevResult} current={result} /></div>}
