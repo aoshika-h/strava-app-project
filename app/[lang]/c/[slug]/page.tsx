@@ -113,8 +113,8 @@ export default function SharePage({ params }: PageProps) {
           <Link
             href={localePath(lang, `/c/${shareSlug(characterId, otherSex)}`)}
             data-ga-event="ui_click"
-            // 押したキャラを記録（見に来た人の興味）。表示中のページ自体のキャラは記録しない（シェアから来た人だと診断結果になるため）
-            data-ga-id={`c_other_variant:${shareSlug(characterId, otherSex)}`}
+            // キャラは入れない: もう一方の性別のキャラのタイプは表示中のページと同じで、シェアから来た人だと診断結果が分かってしまうため
+            data-ga-id="c_other_variant"
             className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
           >
             <Image src={`/characters/${characterId}_${otherSex}.png`} alt="" width={96} height={81} className="rounded-xl" />
@@ -137,7 +137,8 @@ export default function SharePage({ params }: PageProps) {
                   <Link
                     href={localePath(lang, `/c/${shareSlug(id, sex)}`)}
                     data-ga-event="ui_click"
-                    data-ga-id={`c_other_type:${shareSlug(id, sex)}`}
+                    // キャラは入れない: 性別は表示中のページと同じで、シェアから来た人だと診断結果の一部が分かってしまうため
+                    data-ga-id="c_other_type"
                     className="block p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors text-center"
                   >
                     <Image src={`/characters/${id}_${sex}.png`} alt="" width={120} height={101} className="mx-auto rounded-xl" />

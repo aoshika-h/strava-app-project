@@ -113,13 +113,36 @@ async function run(browser) {
     await page.click('a[href="/c/sprinter_female"]', { noWaitAfter: true })
     await page.waitForTimeout(300)
     const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
-    check('キャラ紹介: ほかのタイプを押すと押したキャラが入る（表示中のキャラは入らない）', e?.[2]?.button_id === 'c_other_type:sprinter_female', show(pushes))
+    // 性別が表示中のページ（シェアから来た人だと診断結果）と同じなので、キャラは入れない
+    check('キャラ紹介: ほかのタイプのクリックにキャラを入れない（button_id=c_other_type）', e?.[2]?.button_id === 'c_other_type', show(pushes))
+    await page.close()
+  }
+  {
+    const { page, pushes } = await openPage(browser, '/c/climber_female')
+    await page.click('a[href="/c/climber_male"]', { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check('キャラ紹介: もう一方の性別のクリックにキャラを入れない（button_id=c_other_variant）', e?.[2]?.button_id === 'c_other_variant', show(pushes))
+    await page.close()
+  }
+  {
+    const { page, pushes } = await openPage(browser, '/')
+    await page.click('a[href="/c/sprinter_male"]', { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check('トップ: タイプのカードで押したキャラが入る（top_type_card:sprinter_male）', e?.[2]?.button_id === 'top_type_card:sprinter_male', show(pushes))
     await page.close()
   }
 
   // どこまで見られたか: ブロックが画面に入ると section_view（1回ずつ）、ページの 25/50/75/90% で scroll_depth
   {
     const { page, pushes } = await openPage(browser, '/')
+    await page.waitForTimeout(500)
+    check('トップ: 開いた直後は scroll_depth を送らない', !pushes.some((p) => p[0] === 'event' && p[1] === 'scroll_depth'), show(pushes))
+    // 予想を選ぶと現れる期間ボタンのブロック（後から現れるブロック）も拾う
+    await page.locator('button').filter({ hasText: /わからない|予想しない/ }).first().click()
+    await page.waitForTimeout(800)
+    await page.locator('[data-ga-section="period"]').scrollIntoViewIfNeeded()
     await page.waitForTimeout(500)
     for (let y = 0; y <= 20; y++) {
       await page.evaluate((i) => window.scrollTo(0, (document.documentElement.scrollHeight * i) / 20), y)
@@ -128,7 +151,7 @@ async function run(browser) {
     await page.waitForTimeout(500)
     const sections = pushes.filter((p) => p[0] === 'event' && p[1] === 'section_view').map((p) => p[2]?.section)
     const depths = pushes.filter((p) => p[0] === 'event' && p[1] === 'scroll_depth').map((p) => p[2]?.percent)
-    check('トップ: 下までスクロールすると section_view（hero・predict・trust・types・how・footer）', ['hero', 'predict', 'trust', 'types', 'how', 'footer'].every((n) => sections.includes(n)), JSON.stringify(sections))
+    check('トップ: 下までスクロールすると section_view（hero・predict・period・trust・types・how・footer。period は予想を選んだあとに現れる）', ['hero', 'predict', 'period', 'trust', 'types', 'how', 'footer'].every((n) => sections.includes(n)), JSON.stringify(sections))
     check('トップ: 同じブロックは1回だけ', sections.length === new Set(sections).size, JSON.stringify(sections))
     check('トップ: scroll_depth が 25・50・75・90 で1回ずつ', JSON.stringify(depths) === JSON.stringify([25, 50, 75, 90]), JSON.stringify(depths))
     await page.close()
