@@ -31,6 +31,7 @@ npm run check:app # アプリの動作だけ（scripts/check-app.cjs: 全ペー�
 | `STRAVA_CLIENT_ID` | Strava API Client ID |
 | `STRAVA_CLIENT_SECRET` | Strava API Client Secret |
 | `NEXT_PUBLIC_BASE_URL` | ベースURL（ローカル: `http://localhost:3000`、本番: Vercel URL） |
+| `OWNER_STRAVA_ATHLETE_ID` | 開発者本人の Strava アスリート ID（カンマ区切りで複数可。任意）。この人の診断では結果ページの URL に `utm_campaign=owner_post` を付け、Xでポストも owner_post で投稿する（下の「シェアURLのUTM」）。リポジトリには書かず Vercel にだけ設定する |
 
 OAuthの戻り先（redirect_uri）と認証後のリダイレクトは、`NEXT_PUBLIC_BASE_URL` ではなくアクセス中のオリジン（`request.nextUrl.origin`）を使う。そのため本番・Vercelプレビュー・ローカルのどれでも、アクセスしたURLに戻ってくる。
 
@@ -173,7 +174,7 @@ Strava API Policy 5.3条により、Strava Data（APIで取得した全データ
 
 - **canonical と別言語版（hreflang）**: ページごとに `generateMetadata` で `lib/seo.ts` の `pageAlternates(lang, path)` を指定する（トップ・プライバシー・キャラ紹介）。layout で固定しない（固定すると全ページの別言語版がトップになる）。キャラ紹介ページの canonical は UTM なしの正規URL
 - **アイコン**: `public/favicon.ico`・`icon.svg`・`apple-touch-icon.png`・`icon-192.png`・`icon-512.png`（`node scripts/generate-icons.cjs` で作る）と `app/manifest.ts`。`layout.tsx` の `viewport` でテーマ色（`#0A0A0F`）とダーク配色を指定
-- **セキュリティヘッダー**: `next.config.mjs` で全レスポンスに nosniff・Referrer-Policy・X-Frame-Options/frame-ancestors・Permissions-Policy を付け、`X-Powered-By` を消す。HSTS は Vercel が付ける。CSP は **Report-Only**（違反してもブロックせず `/api/csp-report` に報告し、Vercel のログに `[csp-report]` として出る。URL のクエリは消してから記録）。外部から読むのは GA だけ。ログで正しい読み込みが引っかかっていないことを確かめたら、`next.config.mjs` のキーを `Content-Security-Policy` に変えて本当にブロックする。外部の読み込み（画像・スクリプト・通信先）を足すときは CSP にも足す
+- **セキュリティヘッダー**: `next.config.mjs` で全レスポンスに nosniff・Referrer-Policy・X-Frame-Options/frame-ancestors・Permissions-Policy を付け、`X-Powered-By` を消す。HSTS は Vercel が付ける。CSP は 2026-11-26 から Report-Only で様子を見て、違反の報告がなく GA の Google シグナルもオフなのを確かめたうえで、2026-12 に **`Content-Security-Policy`（本当にブロック）** にした。違反は `/api/csp-report` に報告され、Vercel のログに `[csp-report]` として出る（URL のクエリは消してから記録）。外部から読むのは GA だけ。**外部の読み込み（画像・スクリプト・通信先）を足すときは CSP にも足す**（足さないとブロックされる。`check-app` は全ページでコンソールのエラーを見ているので、違反すると失敗する）。Google シグナルをオンにするなら国別の Google のドメインも足す
 - **404**: `app/[lang]/not-found.tsx` がサイトのデザイン・3言語で出す（Next.js 14 の仕様で、404の画面はブラウザ側で描かれる。サーバーが返す最初のHTMLは中身が空だが、404 ステータスと noindex は付く）。存在しないURLは `[...rest]/page.tsx` が `notFound()` を呼ぶ。not-found で `headers()` などサーバーの動的な値を使うと、`[lang]` 配下のページが静的に作られなくなる（プライバシーのCDNキャッシュが効かなくなる）ので使わない
 - **見出し**: 各ページの `h1` は1つ（結果ページはシェアカードのキャラ名）。**構造化データ**: トップに JSON-LD（`WebApplication`）
 - **画像**: `next/image` の `fill` には `sizes` を付ける（付けないと画面幅いっぱいの大きな画像を読む）。**タップ領域**: ボタン・リンクは 24px 以上（WCAG 2.2）。文中のリンクは対象外。**文字のコントラスト**: 暗い背景の白文字は不透明度 55% 以上（`text-white/55` 以上、背景に対して約6:1。WCAG AA は 4.5:1）。`/50` 未満の薄さは使わない。ロゴ（`data-logo`）は対象外
@@ -199,7 +200,7 @@ Strava認証ではXやLINEのアプリ内ブラウザからStravaアプリ・Saf
 
 **投稿文**: `/api/share/x` は `p`（診断前にユーザーが選んだ予想。ユーザー自身の入力）があれば、投稿文に「予想どおり」「予想と違った」を入れる（`share.postTextHit`・`postTextMiss`）。キャラ紹介ページの `<title>` はタイプの説明（検索向け）、`og:title` は「私のサイクリストタイプは〜」（Xのカード向け）と分けている。
 
-**シェアURLのUTM**: 結果ページのXシェアは `/c/{characterId}_{sex}?utm_source=x&utm_medium=social&utm_campaign=user_share` を投稿する。`utm_campaign=user_share` で着地した人だけを `share_inflow`（CV）として数え、実際に投稿されて誰かが見たことの裏付けにする。開発者が自分で宣伝するポストには `utm_campaign=owner_post` を付け、ユーザーのシェアと混ぜない。ファネルは 結果ページ → `share_x` → `share_inflow` → `share_page_cta`。
+**シェアURLのUTM**: 結果ページのXシェアは `/c/{characterId}_{sex}?utm_source=x&utm_medium=social&utm_campaign=user_share` を投稿する。`utm_campaign=user_share` で着地した人だけを `share_inflow`（CV）として数え、実際に投稿されて誰かが見たことの裏付けにする。開発者が自分で宣伝するポストには `utm_campaign=owner_post` を付け、ユーザーのシェアと混ぜない。開発者本人（環境変数 `OWNER_STRAVA_ATHLETE_ID`）の診断では、コールバックが結果ページの URL に `utm_source=x&utm_medium=social&utm_campaign=owner_post` を付け（結果ページの URL をそのまま貼って宣伝しても owner_post になる）、その結果ページの「Xでポスト」は中継に `by=owner` を渡して owner_post で投稿する。ファネルは 結果ページ → `share_x` → `share_inflow` → `share_page_cta`。
 
 **GAに送るURL**: 結果ページのURLには診断結果（`?data=`、名前やライドの数値を含む）が入るため、初期化スクリプトで `page_location`・`page_referrer` から `data` と `cid` を消してから `config` する（そのままだとページビューにURL全体が載り、Strava由来のデータをGAに送ってしまう）。2026-11-26 まではURL全体を送っていた。消すものがないページでは `page_location` を指定しない（指定するとそのページの後のイベントにも同じ値が使われるため）。結果ページから出るリンクは `next/link` ではなく通常の `<a>` にしてページを読み込み直す（読み込み直さないと初期化スクリプトが動かず、GAの自動ページビューに `data` 入りのURLが載るおそれがある）。
 

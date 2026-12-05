@@ -5,15 +5,15 @@
 // - Permissions-Policy: 使わない機能（カメラ・マイク・位置情報など）を無効にしておく
 // HTTPS の強制（HSTS）は Vercel が自動で付ける
 //
-// CSP（読み込んでよい場所の制限）は、まず Report-Only（違反してもブロックせず /api/csp-report に報告だけ）で入れている。
-// Vercel のログの [csp-report] を見て、正しい読み込み（GA・画像・シェアカードの保存など）が引っかかっていなければ、
-// キーを Content-Security-Policy に変えて本当にブロックする。外部から読み込むのは GA（googletagmanager・google-analytics）だけ。
+// CSP（読み込んでよい場所の制限）。2026-11-26 から Report-Only で様子を見て、Vercel のログに違反の報告がなく、
+// GA の Google シグナルもオフであることを確かめたので、2026-12 に本当にブロックするモードにした。違反は引き続き /api/csp-report に報告される。
+// 外部の読み込み（画像・スクリプト・通信先）を足すときは、ここに足さないとブロックされる。外部から読み込むのは GA（googletagmanager・google-analytics）だけ。
 // script の 'unsafe-inline' は、Next.js と GA の初期化がページ内のスクリプトを使うため（なくすには nonce 方式への作り替えが要る）
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://*.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  // GA の Google シグナルが有効だと doubleclick と www.google.com にも送る（国別ドメイン www.google.co.jp などは Report-Only のログで確かめてから足す）
+  // GA の Google シグナルが有効だと doubleclick と www.google.com にも送る（2026-12 時点でシグナルはオフ。オンにするなら国別ドメイン www.google.co.jp なども足す）
   "img-src 'self' data: blob: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com",
@@ -25,11 +25,10 @@ const csp = [
 ].join('; ')
 
 const securityHeaders = [
-  { key: 'Content-Security-Policy-Report-Only', value: csp },
+  { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()' },
 ]
 

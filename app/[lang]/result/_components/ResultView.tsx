@@ -23,11 +23,13 @@ export default function ResultView({
   result,
   insights,
   isPreview = false,
+  ownerShare = false,
 }: {
   lang: Locale
   result: AnalysisResult
   insights: string[]
   isPreview?: boolean
+  ownerShare?: boolean
 }) {
   const t = getDictionary(lang)
   const character = getCharacter(result.characterId, lang)
@@ -78,6 +80,7 @@ export default function ResultView({
           characterId={result.characterId}
           sex={result.sex}
           predicted={predicted}
+          ownerShare={ownerShare}
         />
         </div>
 

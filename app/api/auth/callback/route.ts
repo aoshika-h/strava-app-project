@@ -39,8 +39,14 @@ export async function GET(request: NextRequest) {
 
     const result = analyzeCharacter(activities, athlete, periodDays)
 
+    // 開発者本人（Vercel の環境変数 OWNER_STRAVA_ATHLETE_ID のアスリート。カンマ区切りで複数可）の診断なら、
+    // 結果ページの URL に自分の宣伝用の UTM を付ける。本人が結果ページの URL をそのまま貼って宣伝したとき、
+    // 来た人を「ユーザーのシェア」と混ぜずに owner_post として数えるため。ID は比べるだけで、どこにも送らない
+    const ownerIds = (process.env.OWNER_STRAVA_ATHLETE_ID ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+    const ownerUtm = ownerIds.includes(athlete.id_str) ? '&utm_source=x&utm_medium=social&utm_campaign=owner_post' : ''
+
     // 診断結果を JSON → Base64url にして URL に載せ、結果ページへ移動させる（cid は GA で同じ人として数えるための ID）
-    return NextResponse.redirect(`${origin}${localePath(locale, '/result')}?data=${encodeResult(result)}${cid ? `&cid=${cid}` : ''}`)
+    return NextResponse.redirect(`${origin}${localePath(locale, '/result')}?data=${encodeResult(result)}${ownerUtm}${cid ? `&cid=${cid}` : ''}`)
   } catch (err) {
     console.error('Strava診断エラー:', err)
     // catch で受け取る err の型は不明（unknown）なので、as で形を仮定して code を読む

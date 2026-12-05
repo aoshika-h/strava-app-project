@@ -261,6 +261,16 @@ async function checkRealResult(browser) {
   await page.waitForTimeout(300)
   check('結果（?data=）: 「Xでポスト」で share_x', !!findEvent(pushes, 'share_x'), show(pushes))
 
+  // 開発者本人の結果ページ（utm_campaign=owner_post 付き）では、シェアボタンが by=owner になり、UTM は GA に送る URL に残る（data・cid だけ消す）
+  {
+    const { page: op, pushes: opPushes } = await openPage(browser, `/result?data=${data}&utm_source=x&utm_medium=social&utm_campaign=owner_post`)
+    const href = await op.getAttribute('a[href^="/api/share/x"]', 'href')
+    check('結果（本人）: シェアボタンに by=owner', (href ?? '').includes('by=owner'), href ?? '')
+    const ocfg = opPushes.find((p) => p[0] === 'config' && p[1] === GA_ID)
+    check('結果（本人）: page_location に UTM が残り data は消える', /utm_campaign=owner_post/.test(ocfg?.[2]?.page_location ?? '') && !/[?&]data=/.test(ocfg?.[2]?.page_location ?? ''), ocfg?.[2]?.page_location)
+    await op.close()
+  }
+
   // 結果ページから「もう一度診断する」でトップへ戻る。ページを読み込み直して初期化が動き直し（config がもう1回呼ばれ）、
   // 前のページ（referrer）として GA に送る URL から data が消えていること。
   // next/link で読み込み直さずに移ると、GA の自動のページビューに data 入りの URL が載るおそれがある

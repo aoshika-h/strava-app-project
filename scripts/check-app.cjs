@@ -298,6 +298,7 @@ async function checkResult(browser) {
 
   // 予想を保存して診断したので、シェアボタンのリンクに予想（p）が付く（1回目は sprinter を予想して climber）
   check('結果: シェアボタンのリンクに予想が付く', (href ?? '').includes('p=sprinter'), href ?? '')
+  check('結果: 通常の結果ページのシェアボタンには by=owner が付かない', !(href ?? '').includes('by=owner'), href ?? '')
 
   // 2回目（同じ期間で別のキャラ）→ 前回との比較
   await page.goto(`${BASE}/result?data=${second}`, { waitUntil: 'networkidle' })
@@ -343,6 +344,9 @@ async function checkResult(browser) {
     const text = r.intent?.searchParams.get('text') ?? ''
     check(`Xシェアの中継: 予想 p=${p} の投稿文`, text.includes(expect) && text.includes('アルピナ・クロス'), text)
   }
+  // 開発者本人の結果ページから（by=owner）は owner_post で投稿する（ユーザーのシェア＝CV に混ぜない）
+  const own = await followShare('/api/share/x?c=climber_female&lang=ja&by=owner')
+  check('Xシェアの中継: by=owner は utm_campaign=owner_post', own.shareUrl?.searchParams.get('utm_campaign') === 'owner_post', String(own.shareUrl))
   const enMiss = (await followShare('/api/share/x?c=climber_female&lang=en&p=allrounder')).intent?.searchParams.get('text') ?? ''
   check('Xシェアの中継（英語）: 予想が外れた投稿文', enMiss.includes('the All-Rounder type'), enMiss)
 
@@ -377,11 +381,11 @@ async function checkWebBasics(browser) {
   for (const url of ['/', '/en/c/climber_male', '/api/share/x?c=climber_male', '/og/ja.png']) {
     const res = await fetch(BASE + url, { redirect: 'manual' })
     const h = (k) => res.headers.get(k) ?? ''
-    const ok = h('content-security-policy-report-only').includes("default-src 'self'") && h('x-content-type-options') === 'nosniff' && h('referrer-policy') === 'strict-origin-when-cross-origin' && h('x-frame-options') === 'DENY' && h('content-security-policy').includes("frame-ancestors 'none'") && h('permissions-policy').includes('camera=()') && !res.headers.has('x-powered-by')
+    const ok = h('content-security-policy').includes("default-src 'self'") && !res.headers.has('content-security-policy-report-only') && h('x-content-type-options') === 'nosniff' && h('referrer-policy') === 'strict-origin-when-cross-origin' && h('x-frame-options') === 'DENY' && h('content-security-policy').includes("frame-ancestors 'none'") && h('permissions-policy').includes('camera=()') && !res.headers.has('x-powered-by')
     check(`セキュリティヘッダー ${url}`, ok, JSON.stringify(Object.fromEntries(res.headers)))
   }
 
-  // CSP の違反レポートの受け口（Report-Only の報告先）。結果ページの URL が来てもログに data を出さない（ログはここでは見られないので、受け付けることだけ確かめる）
+  // CSP の違反レポートの受け口（違反の報告先）。結果ページの URL が来てもログに data を出さない（ログはここでは見られないので、受け付けることだけ確かめる）
   const rep = await fetch(BASE + '/api/csp-report', { method: 'POST', headers: { 'content-type': 'application/csp-report' }, body: JSON.stringify({ 'csp-report': { 'document-uri': `${BASE}/result?data=secret`, 'violated-directive': 'img-src', 'blocked-uri': 'https://evil.example/x.png' } }) })
   check('CSP の違反レポートを受け付ける（204）', rep.status === 204, String(rep.status))
 
