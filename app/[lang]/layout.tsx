@@ -10,6 +10,7 @@ import { Inter } from 'next/font/google'
 import Script from 'next/script'
 import { notFound } from 'next/navigation'
 import ClickTracker from '@/components/ClickTracker'
+import ScrollTracker from '@/components/ScrollTracker'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { LOCALES, getDictionary, isLocale } from '@/lib/i18n'
 import '../globals.css'
@@ -141,6 +142,7 @@ export default function RootLayout({ children, params }: { children: React.React
           </>
         )}
         <ClickTracker />
+        <ScrollTracker />
         <LanguageSwitcher current={lang} />
         {children}
       </body>

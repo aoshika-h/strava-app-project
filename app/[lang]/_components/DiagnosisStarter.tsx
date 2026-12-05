@@ -26,7 +26,7 @@ export default function DiagnosisStarter({ lang }: { lang: Locale }) {
   // return の中は JSX（HTML に似た書き方で画面を表す）。class ではなく className、{} の中に JavaScript の値を書く
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full">
+    <div className="flex flex-col items-center gap-4 w-full" data-ga-section="predict">
       <p className="text-base font-bold text-white/80">{t.step1}</p>
 
       <div className="grid grid-cols-3 gap-2 w-full max-w-md">
@@ -66,7 +66,7 @@ export default function DiagnosisStarter({ lang }: { lang: Locale }) {
       </button>
 
       {predicted && (
-        <div className="flex flex-col items-center gap-3 mt-4">
+        <div className="flex flex-col items-center gap-3 mt-4" data-ga-section="period">
           <p className="text-base font-bold text-white/80">{t.step2}</p>
           {picked && (
             <p className="text-xs text-white/55">

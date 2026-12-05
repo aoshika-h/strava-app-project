@@ -193,6 +193,8 @@ Strava認証ではXやLINEのアプリ内ブラウザからStravaアプリ・Saf
 | `share_card` | 結果ページの保存・共有ボタン | `method` = share / download |
 | `retry_diagnosis` | 結果ページの「もう一度診断する」 | なし |
 | `share_page_cta` | キャラ紹介ページ（`/c/...`）の「あなたも診断する」 | 下のボタンだけ `button_id` = bottom |
+| `section_view` | `data-ga-section="名前"` を付けたブロックが画面に入ったとき（`components/ScrollTracker.tsx`、ページを開くたびに1回ずつ）。最後に送られたブロックが離脱の位置の目安 | `section`（ブロック名。トップ: hero/predict/period/trust/types/how/footer、結果: prediction/share_card/ability_chart/insights/evolution/stats/strengths/level_up/retry、キャラ紹介: c_hero/c_features/…/c_bottom_cta）。ブロック名は固定の文字列だけで、診断結果は入れない。GA にイベント単位のカスタムディメンション登録が必要 |
+| `scroll_depth` | ページの 25・50・75・90% までスクロールしたとき（1回ずつ。1画面に収まるページでは出ない） | `percent`（GA にカスタムディメンション登録が必要） |
 | `ui_click` | その他のリンク | `button_id`。キャラへのリンク（図鑑 `types_card`・トップのタイプのカード `top_type_card`・キャラ紹介ページの `c_other_variant`／`c_other_type`）は `{ID}:{characterId}_{sex}` で押したキャラを入れる。押したキャラは見に来た人の興味で診断結果ではないので可。**キャラ紹介ページの閲覧数をキャラ別に数えるのは不可**（シェアから来た人の分が診断結果のキャラ別の集計になる。sakura-api も `/c/{キャラ}` は合計1行） |
 
 **投稿文**: `/api/share/x` は `p`（診断前にユーザーが選んだ予想。ユーザー自身の入力）があれば、投稿文に「予想どおり」「予想と違った」を入れる（`share.postTextHit`・`postTextMiss`）。キャラ紹介ページの `<title>` はタイプの説明（検索向け）、`og:title` は「私のサイクリストタイプは〜」（Xのカード向け）と分けている。

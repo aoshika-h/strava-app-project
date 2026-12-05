@@ -54,7 +54,7 @@ export default function SharePage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-[#0A0A0F] text-white px-6 py-16">
       {/* ここから上半分: シェアから来た人向け（これまでと同じ） */}
-      <div className="max-w-sm mx-auto text-center">
+      <div className="max-w-sm mx-auto text-center" data-ga-section="c_hero">
         <p className="text-xs tracking-[0.3em] text-white/55 mb-6">VeloAva</p>
         <div className="relative rounded-3xl overflow-hidden mb-6">
           <div
@@ -87,13 +87,13 @@ export default function SharePage({ params }: PageProps) {
 
       {/* ここから下半分: タイプの紹介（検索から来た人・もっと知りたい人向け） */}
       <div className="max-w-xl mx-auto mt-20 space-y-10 text-left">
-        <section>
+        <section data-ga-section="c_features">
           <h2 className="text-lg font-bold mb-3" style={{ color: character.accentColor }}>{t.featuresTitle(character.typeName)}</h2>
           <p className="text-white/80 leading-relaxed">{variant.description}</p>
           <p className="mt-3 text-sm font-bold text-white/70">{variant.specialMove}</p>
         </section>
 
-        <section>
+        <section data-ga-section="c_strengths">
           <h2 className="text-base font-bold mb-3 text-white/80">{t.strengthsTitle}</h2>
           <ul className="flex flex-wrap gap-2">
             {character.strengths.map((s) => (
@@ -102,13 +102,13 @@ export default function SharePage({ params }: PageProps) {
           </ul>
         </section>
 
-        <section>
+        <section data-ga-section="c_lore">
           <h2 className="text-base font-bold mb-3 text-white/80">{t.loreTitle}</h2>
           <p className="text-white/70 leading-relaxed">{variant.lore}</p>
         </section>
 
         {/* 同じタイプの、もう一方の性別のキャラ */}
-        <section>
+        <section data-ga-section="c_other_variant">
           <h2 className="text-base font-bold mb-3 text-white/80">{t.otherVariantTitle(t.sexLabel[otherSex])}</h2>
           <Link
             href={localePath(lang, `/c/${shareSlug(characterId, otherSex)}`)}
@@ -126,7 +126,7 @@ export default function SharePage({ params }: PageProps) {
         </section>
 
         {/* ほかの5タイプ（同じ性別） */}
-        <section>
+        <section data-ga-section="c_other_types">
           <h2 className="text-base font-bold mb-3 text-white/80">{t.otherTypesTitle}</h2>
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {otherTypes.map((id) => {
@@ -154,7 +154,7 @@ export default function SharePage({ params }: PageProps) {
         </section>
 
         {/* 連携をためらう人向けの安心材料（トップと同じ文言） */}
-        <section>
+        <section data-ga-section="c_trust">
           <h2 className="text-base font-bold mb-3 text-white/80">{t.trustTitle}</h2>
           <ul className="space-y-2 text-sm text-white/70">
             {dict.home.trust.map((text) => (
@@ -163,7 +163,7 @@ export default function SharePage({ params }: PageProps) {
           </ul>
         </section>
 
-        <div className="text-center pt-4">
+        <div className="text-center pt-4" data-ga-section="c_bottom_cta">
           <Link
             data-ga-event="share_page_cta"
             data-ga-id="bottom"

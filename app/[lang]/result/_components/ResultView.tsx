@@ -68,9 +68,10 @@ export default function ResultView({
       <div className="max-w-2xl mx-auto px-6 pt-8 pb-16 space-y-6">
 
         {/* 診断前の予想との答え合わせ（予想した場合のみ）。{条件 && <部品 />} は条件が真のときだけ表示する書き方 */}
-        {predicted && <PredictionReveal lang={lang} predicted={predicted} actual={result.characterId} />}
+        {predicted && <div data-ga-section="prediction"><PredictionReveal lang={lang} predicted={predicted} actual={result.characterId} /></div>}
 
-        {/* シェアカード */}
+        {/* シェアカード。data-ga-section はどこまで見られたかの計測用（components/ScrollTracker.tsx）。値はブロック名だけで、診断結果は入れない */}
+        <div data-ga-section="share_card">
         <ShareCard
           lang={lang}
           character={character}
@@ -78,9 +79,10 @@ export default function ResultView({
           sex={result.sex}
           predicted={predicted}
         />
+        </div>
 
         {/* 能力チャート（シェアカードのすぐ下。「なぜこのタイプか」がすぐ分かるように）。左がレーダーチャート、右が数値のバー（バーの幅を style の width: % で指定） */}
-        <div>
+        <div data-ga-section="ability_chart">
           <h2 className="text-sm font-bold text-white/55 tracking-widest uppercase mb-3">Ability Chart</h2>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6">
             <div className="md:flex items-center gap-6">
@@ -110,13 +112,13 @@ export default function ResultView({
         </div>
 
         {/* ライドの数値から組み立てた一言コメント（本人だけに表示） */}
-        <InsightsCard insights={insights} accentColor={character.accentColor} />
+        <div data-ga-section="insights"><InsightsCard insights={insights} accentColor={character.accentColor} /></div>
 
         {/* キャラクター変化（前回診断がある場合のみ表示） */}
-        {prevResult && <EvolutionCard lang={lang} prev={prevResult} current={result} />}
+        {prevResult && <div data-ga-section="evolution"><EvolutionCard lang={lang} prev={prevResult} current={result} /></div>}
 
         {/* ライド統計 */}
-        <div>
+        <div data-ga-section="stats">
           <h2 className="text-sm font-bold text-white/55 tracking-widest uppercase mb-3">Battle Records</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {[
@@ -145,7 +147,7 @@ export default function ResultView({
         </div>
 
         {/* 強み */}
-        <div>
+        <div data-ga-section="strengths">
           <h2 className="text-sm font-bold text-white/55 tracking-widest uppercase mb-3">Strengths</h2>
           <div className="flex flex-wrap gap-2">
             {character.strengths.map((s) => (
@@ -165,7 +167,7 @@ export default function ResultView({
         </div>
 
         {/* トレーニングアドバイス */}
-        <div>
+        <div data-ga-section="level_up">
           <h2 className="text-sm font-bold text-white/55 tracking-widest uppercase mb-3">Level Up</h2>
           <div className="space-y-3">
             {character.tips.map((tip, i) => (
@@ -183,7 +185,7 @@ export default function ResultView({
         </div>
 
         {/* もう一度診断 */}
-        <div className="text-center pt-2">
+        <div className="text-center pt-2" data-ga-section="retry">
           {/* next/link ではなく通常の <a> にして、ページを読み込み直す。結果ページのURL（?data=）はGAの初期化で消しているが、
               Link でページを読み込み直さずに移ると、GAの自動のページビューに前のURL（data 入り）が載るおそれがあるため */}
           <a

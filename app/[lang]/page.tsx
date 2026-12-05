@@ -60,7 +60,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
       {/* JSON は自分で組み立てた値だけなので、そのまま埋め込んでよい（< を含む文字列は入らない） */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* ヒーローセクション */}
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden" data-ga-section="hero">
         {/* 背景グラデーション */}
         <div className="absolute inset-0 bg-gradient-to-br from-orange-950/40 via-transparent to-transparent pointer-events-none" />
         <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -98,7 +98,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
           <DiagnosisStarter lang={lang} />
 
           {/* 連携をためらう人向けの安心材料 */}
-          <ul className="mt-8 mx-auto max-w-md space-y-2 text-left text-sm text-white/60">
+          <ul className="mt-8 mx-auto max-w-md space-y-2 text-left text-sm text-white/60" data-ga-section="trust">
             {/* 文言は辞書、アイコンだけここで並べる。map の第2引数 i は何番目か（0から） */}
             {['🔒', '🔌', '👀'].map((icon, i) => ({ icon, text: t.home.trust[i] })).map((item) => (
               <li key={item.icon} className="flex gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
@@ -114,7 +114,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
       </div>
 
       {/* キャラクタープレビューセクション */}
-      <div className="max-w-4xl mx-auto px-6 py-16">
+      <div className="max-w-4xl mx-auto px-6 py-16" data-ga-section="types">
         <h2 className="text-2xl font-bold text-center mb-10 text-white/80">
           {t.home.typesTitle}
         </h2>
@@ -159,7 +159,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
       </div>
 
       {/* 診断の仕組みセクション */}
-      <div className="max-w-4xl mx-auto px-6 py-8 pb-20">
+      <div className="max-w-4xl mx-auto px-6 py-8 pb-20" data-ga-section="how">
         <h2 className="text-2xl font-bold text-center mb-10 text-white/80">
           {t.home.howTitle}
         </h2>
@@ -178,7 +178,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
       </div>
 
       {/* フッター */}
-      <footer className="border-t border-white/5 py-6 text-center text-xs text-white/55">
+      <footer className="border-t border-white/5 py-6 text-center text-xs text-white/55" data-ga-section="footer">
         {/* 更新履歴（ファーストビューの「NEW」からここへ飛ぶ） */}
         <section id="changelog" className="max-w-xl mx-auto px-6 mb-6 text-left scroll-mt-6">
           <h2 className="text-sm font-bold text-white/55 mb-3">{t.home.changelogTitle}</h2>

@@ -117,6 +117,30 @@ async function run(browser) {
     await page.close()
   }
 
+  // どこまで見られたか: ブロックが画面に入ると section_view（1回ずつ）、ページの 25/50/75/90% で scroll_depth
+  {
+    const { page, pushes } = await openPage(browser, '/')
+    await page.waitForTimeout(500)
+    for (let y = 0; y <= 20; y++) {
+      await page.evaluate((i) => window.scrollTo(0, (document.documentElement.scrollHeight * i) / 20), y)
+      await page.waitForTimeout(120)
+    }
+    await page.waitForTimeout(500)
+    const sections = pushes.filter((p) => p[0] === 'event' && p[1] === 'section_view').map((p) => p[2]?.section)
+    const depths = pushes.filter((p) => p[0] === 'event' && p[1] === 'scroll_depth').map((p) => p[2]?.percent)
+    check('トップ: 下までスクロールすると section_view（hero・predict・trust・types・how・footer）', ['hero', 'predict', 'trust', 'types', 'how', 'footer'].every((n) => sections.includes(n)), JSON.stringify(sections))
+    check('トップ: 同じブロックは1回だけ', sections.length === new Set(sections).size, JSON.stringify(sections))
+    check('トップ: scroll_depth が 25・50・75・90 で1回ずつ', JSON.stringify(depths) === JSON.stringify([25, 50, 75, 90]), JSON.stringify(depths))
+    await page.close()
+  }
+  {
+    const { page, pushes } = await openPage(browser, '/result?preview=climber&sex=female')
+    await page.waitForTimeout(500)
+    const sections = pushes.filter((p) => p[0] === 'event' && p[1] === 'section_view').map((p) => p[2]?.section)
+    check('結果: 最初の画面で section_view（share_card）。値はブロック名だけ', sections.includes('share_card') && sections.every((n) => /^[a-z_]+$/.test(n)), JSON.stringify(sections))
+    await page.close()
+  }
+
   // 404 ページ: GA が初期化され、「トップへ」のリンクで ui_click
   {
     const { page, pushes, errors } = await openPage(browser, '/en/no-such-page')

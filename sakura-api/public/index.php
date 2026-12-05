@@ -1017,6 +1017,65 @@ function fetch_ga_pages(array $config, int $days): array
     ];
 }
 
+/**
+ * どこまで見られたか（離脱の位置）。ページの種類ごとに、ページを開いた人数と、
+ * 各ブロックが画面に入った人数（section_view）・各スクロール深さに達した人数（scroll_depth）を返す。
+ * キャラ紹介ページ /c/{キャラ} はキャラ別にせず合計で扱う（Strava API Policy 5.4）。
+ * GA にイベント単位のカスタムディメンション section・percent の登録が必要
+ */
+function fetch_ga_sections(array $config, int $days): array
+{
+    $groups = [
+        'top' => '^(/en|/pt)?/?$',
+        'result' => '^(/en|/pt)?/result$',
+        'character_pages' => '^(/en|/pt)?/c/.+',
+        'guide' => '^(/en|/pt)?/c$',
+    ];
+    $filter = static fn(string $event, string $pathRegex) => ['andGroup' => ['expressions' => [
+        ['filter' => ['fieldName' => 'eventName', 'stringFilter' => ['matchType' => 'EXACT', 'value' => $event]]],
+        ga_page_filter('FULL_REGEXP', $pathRegex),
+    ]]];
+    $requests = [];
+    foreach ($groups as $regex) {
+        $requests[] = ['dateRanges' => ga_date_range($days), 'metrics' => [['name' => 'totalUsers']], 'dimensionFilter' => $filter('page_view', $regex)];
+        $requests[] = ['dateRanges' => ga_date_range($days), 'dimensions' => [['name' => 'customEvent:section']], 'metrics' => [['name' => 'totalUsers']], 'dimensionFilter' => $filter('section_view', $regex)];
+        $requests[] = ['dateRanges' => ga_date_range($days), 'dimensions' => [['name' => 'customEvent:percent']], 'metrics' => [['name' => 'totalUsers']], 'dimensionFilter' => $filter('scroll_depth', $regex)];
+    }
+    // batchRunReports は1回に5件までなので分けて送る
+    $reports = [];
+    try {
+        foreach (array_chunk($requests, 5) as $chunk) {
+            $reports = array_merge($reports, ga_batch_reports($config, $chunk));
+        }
+    } catch (ApiError $e) {
+        if ($e->getCode() === 400) {
+            throw new ApiError('GA にイベント単位のカスタムディメンション section・percent が未登録の可能性があります（' . $e->getMessage() . '）', 400);
+        }
+        throw $e;
+    }
+    $out = [];
+    $i = 0;
+    foreach (array_keys($groups) as $name) {
+        $opened = ga_rows($reports[$i++])[''][0] ?? 0;
+        $sections = [];
+        foreach (ga_rows($reports[$i++]) as $section => [$users]) {
+            $sections[] = ['section' => (string) $section, 'users' => $users, 'rate' => ga_rate($users, $opened)];
+        }
+        usort($sections, static fn($a, $b) => $b['users'] <=> $a['users']);
+        $depths = [];
+        foreach (ga_rows($reports[$i++]) as $percent => [$users]) {
+            $depths[] = ['percent' => (int) $percent, 'users' => $users, 'rate' => ga_rate($users, $opened)];
+        }
+        usort($depths, static fn($a, $b) => $a['percent'] <=> $b['percent']);
+        $out[$name] = ['opened_users' => $opened, 'sections' => $sections, 'scroll_depth' => $depths];
+    }
+    return [
+        'days' => $days,
+        'note' => 'rate はページを開いた人のうち、そのブロックが画面に入った・その深さまでスクロールした人の割合（%）。1画面に収まるページでは scroll_depth は出ない。character_pages は全キャラの合計',
+        'pages' => $out,
+    ];
+}
+
 /** 日別のユーザー数と主要イベント数（古い順） */
 function fetch_ga_trend(array $config, int $days): array
 {
@@ -1189,6 +1248,14 @@ function mcp_tools(): array
             'annotations' => $readOnly,
         ],
         [
+            'name' => 'ga_sections',
+            'title' => 'VeloAva どこまで見られたか（GA4）',
+            'description' => 'トップ・結果ページ・キャラ紹介ページ（全キャラ合計）・図鑑ごとに、ページを開いた人数と、'
+                . '各ブロックが画面に入った人数（section_view）・25/50/75/90% までスクロールした人数（scroll_depth）と割合。離脱の位置を見るのに使う。',
+            'inputSchema' => ['type' => 'object', 'properties' => ['days' => $days(7)]],
+            'annotations' => $readOnly,
+        ],
+        [
             'name' => 'ga_trend',
             'title' => 'VeloAva 日別の推移（GA4）',
             'description' => '日別のアクティブユーザー数と diagnosis_start / share_x / share_inflow / share_page_cta の回数。古い順。',
@@ -1228,6 +1295,8 @@ function mcp_call_tool(array $config, string $name, array $args): array
             return fetch_ga_location($config, parse_days($args['days'] ?? null, 28));
         case 'ga_pages':
             return fetch_ga_pages($config, parse_days($args['days'] ?? null, 7));
+        case 'ga_sections':
+            return fetch_ga_sections($config, parse_days($args['days'] ?? null, 7));
         case 'ga_trend':
             return fetch_ga_trend($config, parse_days($args['days'] ?? null, 14));
     }
@@ -1391,6 +1460,8 @@ try {
         send_json(200, fetch_ga_location($config, parse_days($days, 28)));
     } elseif ($requestPath === '/ga/pages') {
         send_json(200, fetch_ga_pages($config, parse_days($days, 7)));
+    } elseif ($requestPath === '/ga/sections') {
+        send_json(200, fetch_ga_sections($config, parse_days($days, 7)));
     } elseif ($requestPath === '/ga/trend') {
         send_json(200, fetch_ga_trend($config, parse_days($days, 14)));
     }
