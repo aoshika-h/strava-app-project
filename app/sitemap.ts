@@ -10,7 +10,7 @@ import { LOCALES, localePath } from '@/lib/i18n/config'
 import { shareSlug } from '@/lib/share'
 import { HREFLANG } from '@/lib/seo'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.vercel.app'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.app'
 
 function entries(path: string, priority: number): MetadataRoute.Sitemap {
   const languages = Object.fromEntries(LOCALES.map((l) => [HREFLANG[l], BASE_URL + localePath(l, path)]))

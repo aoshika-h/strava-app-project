@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Write, WebSearch, WebFetch
 
 ## プロダクトの前提
 
-- VeloAva: Stravaのライドデータからサイクリストのタイプを6キャラで診断するWebアプリ（https://veloava.vercel.app）
+- VeloAva: Stravaのライドデータからサイクリストのタイプを6キャラで診断するWebアプリ（https://veloava.app）
 - 構成とフローはリポジトリの `CLAUDE.md` を読んで把握すること
 - ファネル: トップ閲覧 → 期間選択クリック（GA4 `diagnosis_start`、param `period`）→ Strava認証 → 結果ページ表示 → シェア
 - シェア: `share_x`（Xでポストの投稿画面を開いた。実際に投稿されたかは分からない）、`share_card`（param `method` = share | download）。2026-11-17より前のXシェアは `share_card` の `method = x` で記録されている
