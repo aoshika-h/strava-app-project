@@ -38,7 +38,7 @@ export function generateMetadata({ params }: { params: { lang: string } }): Meta
     metadataBase: new URL(
       process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
-        : process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000',
+        : process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.app',
     ),
     title: t.meta.title,
     description: t.meta.description,

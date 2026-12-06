@@ -33,7 +33,7 @@ npm run check:app # アプリの動作だけ（scripts/check-app.cjs: 全ペー�
 | `NEXT_PUBLIC_BASE_URL` | ベースURL（ローカル: `http://localhost:3000`、本番: Vercel URL） |
 | `OWNER_STRAVA_ATHLETE_ID` | 開発者本人の Strava アスリート ID（カンマ区切りで複数可。任意）。この人の診断では結果ページの URL に `utm_campaign=owner_post` を付け、Xでポストも owner_post で投稿する（下の「シェアURLのUTM」）。リポジトリには書かず Vercel にだけ設定する |
 
-OAuthの戻り先（redirect_uri）と認証後のリダイレクトは、`NEXT_PUBLIC_BASE_URL` ではなくアクセス中のオリジン（`request.nextUrl.origin`）を使う。そのため本番・Vercelプレビュー・ローカルのどれでも、アクセスしたURLに戻ってくる。
+OAuthの戻り先（redirect_uri）と認証後のリダイレクトは、`NEXT_PUBLIC_BASE_URL` ではなくアクセス中のオリジン（`request.nextUrl.origin`）を使う。そのため本番・ローカルのどちらでも、アクセスしたURLに戻ってくる（Vercelプレビューも仕組みは同じだが、下の Callback Domain の制限で Strava に弾かれる）。
 
 本番は独自ドメイン **https://veloava.app**（2026-12 から。Cloudflare で取得し、DNS は Cloudflare、プロキシはオフ＝グレーの雲で Vercel に向けている）。旧 `veloava.vercel.app` は Vercel のドメイン設定で `veloava.app` へ 308 転送していて、パスとクエリはそのまま引き継がれる（以前のシェアURL・結果ページのURLも開ける）。`.app` はブラウザが HTTPS を強制するドメイン（HSTS preload）なので、http では開けない。
 
