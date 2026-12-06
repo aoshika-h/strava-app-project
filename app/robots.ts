@@ -2,7 +2,7 @@
 // API（Strava 認証）は巡回させない。サイトマップの場所を伝える
 import type { MetadataRoute } from 'next'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.vercel.app'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.app'
 
 export default function robots(): MetadataRoute.Robots {
   return {

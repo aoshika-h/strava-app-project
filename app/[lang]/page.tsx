@@ -42,7 +42,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
   const changelog = getChangelog(lang)
   const errorMsg = searchParams.error ? t.home.errors[searchParams.error] : null
   // 構造化データ（JSON-LD）。検索エンジンに「無料のWebアプリ」であることを伝える（検索結果の表示に使われることがある）
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.vercel.app'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://veloava.app'
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',

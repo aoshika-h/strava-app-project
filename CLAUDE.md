@@ -33,11 +33,11 @@ npm run check:app # アプリの動作だけ（scripts/check-app.cjs: 全ペー�
 | `NEXT_PUBLIC_BASE_URL` | ベースURL（ローカル: `http://localhost:3000`、本番: Vercel URL） |
 | `OWNER_STRAVA_ATHLETE_ID` | 開発者本人の Strava アスリート ID（カンマ区切りで複数可。任意）。この人の診断では結果ページの URL に `utm_campaign=owner_post` を付け、Xでポストも owner_post で投稿する（下の「シェアURLのUTM」）。リポジトリには書かず Vercel にだけ設定する |
 
-OAuthの戻り先（redirect_uri）と認証後のリダイレクトは、`NEXT_PUBLIC_BASE_URL` ではなくアクセス中のオリジン（`request.nextUrl.origin`）を使う。そのため本番・Vercelプレビュー・ローカルのどれでも、アクセスしたURLに戻ってくる。
+OAuthの戻り先（redirect_uri）と認証後のリダイレクトは、`NEXT_PUBLIC_BASE_URL` ではなくアクセス中のオリジン（`request.nextUrl.origin`）を使う。そのため本番・ローカルのどちらでも、アクセスしたURLに戻ってくる（Vercelプレビューも仕組みは同じだが、下の Callback Domain の制限で Strava に弾かれる）。
 
-Stravaアプリの **Authorization Callback Domain** は `vercel.app` に設定している。Stravaは登録ドメインのサブドメインを許可するため、本番（`veloava.vercel.app`）とプレビュー（`veloava-git-…-aoshika-hs-projects.vercel.app`）の両方が通る。localhostはStrava側で常に許可されている。独自ドメインに移行したらそのドメインに変更する。
+本番は独自ドメイン **https://veloava.app**（2026-12 から。Cloudflare で取得し、DNS は Cloudflare、プロキシはオフ＝グレーの雲で Vercel に向けている）。旧 `veloava.vercel.app` は Vercel のドメイン設定で `veloava.app` へ 308 転送していて、パスとクエリはそのまま引き継がれる（以前のシェアURL・結果ページのURLも開ける）。`.app` はブラウザが HTTPS を強制するドメイン（HSTS preload）なので、http では開けない。
 
-プレビューでStravaログインを試すには、Vercelの環境変数 `STRAVA_CLIENT_ID` / `STRAVA_CLIENT_SECRET` を **Preview** 環境にも設定しておく。
+Stravaアプリの **Authorization Callback Domain** は `veloava.app`。Stravaに登録できるドメインは1つだけなので、Vercelのプレビュー（`*.vercel.app`）では Strava ログインは通らない。プレビューでは `?preview=` の結果ページで表示を確かめ、ログインの流れはローカル（localhost は Strava 側で常に許可）か本番で確かめる。
 
 ## アーキテクチャ
 
@@ -168,7 +168,7 @@ Strava API Policy 5.3条により、Strava Data（APIで取得した全データ
 - 画像は `node scripts/generate-og.cjs` で作り直す（トップの見出しやキャラ画像を変えたとき）。Strava公認と受け取られないよう、画像にStravaの名前・ロゴは入れない
 - `app/sitemap.ts`（`/sitemap.xml`）にトップ・キャラ図鑑（`/c`）・キャラ紹介ページ12種・プライバシーを3言語ぶん、互いの別言語版（hreflang）として載せる。`app/robots.ts` は `/api/` を巡回対象外にしてサイトマップの場所を伝える
 - 結果ページ（`/result`）は個人の診断結果なので `noindex` にし、サイトマップにも入れない
-- Google Search Console は URLプレフィックス `https://veloava.vercel.app/` で、HTMLファイル `public/googledef27e552d077cc2.html` により所有権を確認している。**このファイルは消さない**（Google が定期的に確認し直し、なくなると確認が外れてサイトマップも読まれなくなる）。`middleware.ts` は拡張子付きのパスを対象外にしているので、言語の振り分けを通らずそのまま返る
+- Google Search Console は、本番の `veloava.app` をドメインプロパティ（Cloudflare の DNS の TXT レコードで所有権を確認）で登録している。旧 `https://veloava.vercel.app/` は URLプレフィックスのプロパティで、HTMLファイル `public/googledef27e552d077cc2.html` により所有権を確認している（新ドメインへのアドレス変更の届け出に旧プロパティの確認が要るため）。**このファイルは消さない**（Google が定期的に確認し直し、なくなると確認が外れる）。`middleware.ts` は拡張子付きのパスを対象外にしているので、言語の振り分けを通らずそのまま返る
 
 ### Webの基本（いまの定石として入れているもの）
 
@@ -231,4 +231,4 @@ Strava認証ではXやLINEのアプリ内ブラウザからStravaアプリ・Saf
 
 ## デプロイ
 
-Vercel（無料プラン対応）。環境変数4つをVercelダッシュボードで設定し、`NEXT_PUBLIC_BASE_URL` をVercelの割り当てURLに合わせる。GitHubプッシュで自動デプロイ。本番URL: https://veloava.vercel.app
+Vercel（無料プラン対応）。環境変数4つをVercelダッシュボードで設定し、`NEXT_PUBLIC_BASE_URL` は本番のURL（`https://veloava.app`）にする。GitHubプッシュで自動デプロイ。本番URL: https://veloava.app（旧 https://veloava.vercel.app から転送）
