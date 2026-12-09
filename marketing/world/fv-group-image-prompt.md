@@ -54,7 +54,7 @@ Six teams, each a male and female pair riding side by side in matching colors:
    - Female: sleek blue aero helmet, long blue hair streaming back, blue speed lines.
 6. Pink team (#EC4899), outer right edge, relaxed and cheerful:
    - Male: pink armor, sun visor cap over helmet, front basket with a water bottle, peace sign.
-   - Female: pink armor and visor helmet, pink twin tails, frilly skirt armor, peace sign.
+   - Female: pink armor, pink helmet with a white sun-visor band, one long pink ponytail with a ribbon (not twin tails), frilly skirt armor, peace sign.
 
 Background: very dark navy-black (#0A0A0F) fading to pure dark at the edges so it blends into a dark web page. Behind the riders the landscape changes from left to right: silhouetted mountain ridges on the left, an open road at pre-dawn in the center, a coastal horizon on the right. A soft orange glow rises behind the front center riders. Each rider leaves a light trail in their own theme color.
 
