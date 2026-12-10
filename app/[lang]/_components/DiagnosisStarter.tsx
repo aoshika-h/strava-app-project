@@ -28,6 +28,8 @@ export default function DiagnosisStarter({ lang }: { lang: Locale }) {
   return (
     <div className="flex flex-col items-center gap-4 w-full" data-ga-section="predict">
       <p className="text-base font-bold text-white/80">{t.step1}</p>
+      {/* 予想を選ばないと期間ボタンが出ないので、まず選ぶものだと分かるように（選んだあとは消す） */}
+      {!predicted && <p className="-mt-2 text-xs text-white/60">{t.hint}</p>}
 
       <div className="grid grid-cols-3 gap-2 w-full max-w-md">
         {characters.map((c) => {

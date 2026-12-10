@@ -65,17 +65,17 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
         <div className="absolute inset-0 bg-gradient-to-br from-orange-950/40 via-transparent to-transparent pointer-events-none" />
         <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative max-w-4xl mx-auto px-6 pt-20 pb-16 text-center">
+        <div className="relative max-w-4xl mx-auto px-6 pt-12 md:pt-20 pb-16 text-center">
           {/* 最新の更新（以前に診断した人にだけ、公開から14日間） */}
           <LatestUpdate lang={lang} />
 
           {/* ロゴ・タイトル */}
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-orange-400 mb-8">
+          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-orange-400 mb-6 md:mb-8">
             <span>🚴</span>
             <span>{t.home.badge}</span>
           </div>
 
-          <h1 className="text-5xl md:text-6xl font-black mb-6 leading-tight">
+          <h1 className="text-[clamp(1.625rem,7.8vw,2.25rem)] md:text-6xl font-black mb-5 md:mb-6 leading-tight">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">
               VeloAva
             </span>
@@ -83,7 +83,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
             {t.home.titleLine1}<br />{t.home.titleLine2}
           </h1>
 
-          <p className="text-lg text-white/60 mb-12 max-w-xl mx-auto">
+          <p className="text-base md:text-lg text-white/60 mb-6 md:mb-8 max-w-xl mx-auto">
             {t.home.lead}
           </p>
 
@@ -93,6 +93,16 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
               {errorMsg}
             </div>
           )}
+
+          {/* 短い安心材料。連携をためらう人が、診断を始める前に目にする位置に置く（詳しい説明は下の trust） */}
+          <ul className="mb-8 md:mb-10 flex flex-wrap justify-center gap-2 text-xs text-white/70" data-quick-facts>
+            {t.home.quickFacts.map((text) => (
+              <li key={text} className="flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-3 py-1">
+                <span aria-hidden className="text-orange-400">✓</span>
+                {text}
+              </li>
+            ))}
+          </ul>
 
           {/* タイプ予想 → 期間選択（Strava連携） */}
           <DiagnosisStarter lang={lang} />
