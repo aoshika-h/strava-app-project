@@ -32,6 +32,9 @@ export const ja = {
       '診断が終わると Strava との連携を自動で解除します（Stravaの「設定 → 連携アプリ」から消えていることを確認できます）',
       '読み取りのみ。投稿・変更は一切しません。「自分のみ」にしている非公開アクティビティは、チェックを入れたときだけ読みます',
     ],
+    // 連携の前に結果の見本（プレビューモード）を見せるリンクと、作者の一言（誰が作ったか分かるように）
+    exampleLink: '結果の見本を見る →',
+    madeBy: '日本の自転車好きの個人開発者がつくっています',
     readPrivacy: 'プライバシーポリシーを読む',
     typesTitle: '6種類の脚質タイプ',
     howTitle: '診断の仕組み',
@@ -62,6 +65,9 @@ export const ja = {
     period: '分析期間：',
   },
   result: {
+    // トップの「結果の見本」から開いたとき（?preview=...&example=1）
+    exampleBanner: '見本の結果です。Strava と連携すると、あなたのライドで診断します',
+    exampleCta: '自分のライドで診断する →',
     preview: '⚡ PREVIEW MODE — テスト表示中',
     totalDistance: '合計距離',
     avgDistance: '平均距離',

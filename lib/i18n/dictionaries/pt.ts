@@ -30,6 +30,9 @@ export const pt: Dictionary = {
       'Depois do diagnóstico, o VeloAva se desconecta do Strava automaticamente (dá para conferir em "Configurações → Meus aplicativos" no Strava)',
       'Somente leitura. Nada é publicado nem alterado. Atividades em "Somente você" só são lidas se você marcar a opção',
     ],
+    // 連携の前に結果の見本（プレビューモード）を見せるリンクと、作者の一言（誰が作ったか分かるように）
+    exampleLink: 'Ver um exemplo de resultado →',
+    madeBy: 'Feito por um ciclista e desenvolvedor independente no Japão 🇯🇵',
     readPrivacy: 'Ler a política de privacidade',
     typesTitle: '6 tipos de ciclista',
     howTitle: 'Como funciona',
@@ -60,6 +63,9 @@ export const pt: Dictionary = {
     period: 'Período: ',
   },
   result: {
+    // トップの「結果の見本」から開いたとき（?preview=...&example=1）
+    exampleBanner: 'Este é um exemplo de resultado. Conecte o Strava para ver o seu',
+    exampleCta: 'Fazer com os meus pedais →',
     preview: '⚡ PREVIEW MODE — exibição de teste',
     totalDistance: 'Distância total',
     avgDistance: 'Distância média',

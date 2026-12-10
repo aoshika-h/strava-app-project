@@ -18,7 +18,7 @@ export default function ResultPage({
   searchParams,
 }: {
   params: { lang: string }
-  searchParams: { data?: string; preview?: string; sex?: string; utm_campaign?: string }
+  searchParams: { data?: string; preview?: string; sex?: string; example?: string; utm_campaign?: string }
 }) {
   const lang = requireLocale(params.lang)
   const data = getResultPageData(searchParams, lang)
@@ -29,6 +29,7 @@ export default function ResultPage({
       result={data.result}
       insights={data.insights}
       isPreview={data.isPreview}
+      isExample={data.isExample}
       // 開発者本人の診断（コールバックが utm_campaign=owner_post を付けた URL）なら、Xでポストも owner_post で投稿する
       ownerShare={searchParams.utm_campaign === 'owner_post'}
     />

@@ -134,6 +134,32 @@ async function run(browser) {
     await page.close()
   }
 
+  // 作者の X へのリンク（安心材料の下とフッター）: ui_click の button_id で場所を分ける
+  for (const id of ['maker_x', 'footer_maker_x']) {
+    const { page, pushes } = await openPage(browser, '/en')
+    await page.route('https://x.com/**', (r) => r.fulfill({ status: 200, body: '' }))
+    await page.click(`[data-ga-id="${id}"]`, { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check(`トップ: 作者の X へのリンクで ui_click（button_id=${id}）`, e?.[2]?.button_id === id, show(pushes))
+    await page.close()
+  }
+  // 結果の見本: トップのリンクで ui_click（button_id=example_result）、見本のページは GA を計測しない（config を呼ばない）
+  {
+    const { page, pushes } = await openPage(browser, '/')
+    await page.click('[data-ga-id="example_result"]', { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check('トップ: 結果の見本のリンクで ui_click（button_id=example_result）', e?.[2]?.button_id === 'example_result', show(pushes))
+    await page.close()
+  }
+  {
+    const { page, pushes } = await openPage(browser, '/en/result?preview=allrounder&sex=male&example=1')
+    await page.waitForTimeout(500)
+    check('結果の見本: config を呼ばない（ページビューもイベントも送らない）', !hasConfig(pushes), show(pushes))
+    await page.close()
+  }
+
   // どこまで見られたか: ブロックが画面に入ると section_view（1回ずつ）、ページの 25/50/75/90% で scroll_depth
   {
     const { page, pushes } = await openPage(browser, '/')

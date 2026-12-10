@@ -73,6 +73,7 @@ claude.ai のカスタムコネクタ（`sakura_icu_api`）として登録済み
 | `ga_funnel(days=7)` | `GET /ga/funnel` | トップ → 診断開始 → 結果 → Xポスト、キャラ紹介ページ（合計）→ シェア経由の着地（`share_inflow`・CV）→ 診断CTA のユーザー数と転換率、Xポスト1人あたりの流入数。結果ページは `?preview=` を除く。トップ・結果・キャラ紹介は日本語（言語なし）・`/en`・`/pt` の合計 |
 | `ga_predicted_types(days=28)` | `GET /ga/predicted-types` | 予想タイプ別の診断開始。GA にイベント単位のカスタムディメンション `predicted_type` の登録が必要 |
 | `ga_location(days=28)` | `GET /ga/location` | 国別のアクティブ・新規・セッション・診断開始ユーザー数と、都市別のアクティブユーザー（上位20）。地域は GA の推定で Strava のデータではない |
+| `ga_sources(days=7)` | `GET /ga/sources` | 流入元（source / medium / campaign）別のセッション・ユーザー・新規・診断開始ユーザー数（上位30）。X のプロフィールは `utm_campaign=profile`、開発者の投稿は `owner_post`、ユーザーのシェアは `user_share` |
 | `ga_pages(days=7)` | `GET /ga/pages` | ページ別の閲覧・ユーザー数（上位30）と入口ページ別のセッション・ユーザー数。キャラ紹介ページ `/c/{キャラ}` はページ別にせず合計1行（Strava 規約） |
 | `ga_sections(days=7)` | `GET /ga/sections` | トップ・結果・キャラ紹介（合計）・図鑑ごとに、開いた人数と、各ブロックが画面に入った人数（`section_view`）・25/50/75/90% までスクロールした人数（`scroll_depth`）。GA にイベント単位のカスタムディメンション `section`・`percent` の登録が必要 |
 | `ga_trend(days=14)` | `GET /ga/trend` | 日別のアクティブユーザーと diagnosis_start / share_x / share_inflow / share_page_cta |

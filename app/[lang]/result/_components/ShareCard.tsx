@@ -21,9 +21,11 @@ interface Props {
   predicted?: CharacterId | null
   // 開発者本人の診断なら、シェアURLを owner_post にする（ユーザーのシェア＝CV と混ぜない）
   ownerShare?: boolean
+  // false のときは Xでポスト・保存のボタンを出さない（結果の見本）
+  showActions?: boolean
 }
 
-export default function ShareCard({ lang, character, characterId, sex, predicted, ownerShare = false }: Props) {
+export default function ShareCard({ lang, character, characterId, sex, predicted, ownerShare = false, showActions = true }: Props) {
   const t = getDictionary(lang).share
   const imageSrc = `/characters/${characterId}_${sex}.png`
   const genderText = getVariant(characterId, sex, lang)
@@ -89,7 +91,7 @@ export default function ShareCard({ lang, character, characterId, sex, predicted
     <div>
       {/* Xポスト・保存ボタン（カードの上に配置） */}
       {/* 押しやすいようにカードと同じ幅いっぱい・高さ52pxにする */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '360px', maxWidth: '100%', margin: '0 auto 16px' }}>
+      {showActions && <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '360px', maxWidth: '100%', margin: '0 auto 16px' }}>
         <a
           href={xShareHref}
           target="_blank"
@@ -142,7 +144,7 @@ export default function ShareCard({ lang, character, characterId, sex, predicted
         >
           {saving ? t.saving : isMobileDevice ? t.saveMobile : t.saveDesktop}
         </button>
-      </div>
+      </div>}
 
       {/* ========== キャプチャ対象カード ========== */}
       {/* inline styleを使う: Tailwindクラスはhtml2canvasで取りこぼすため。ref={cardRef} でこの div を画像化の対象にする */}

@@ -461,6 +461,22 @@ async function checkCharacterPages(browser) {
     const hintAfter = await page.getByText(hint).count()
     check(`トップ${l}: 診断の手前に安心材料4つ・選ぶ前だけ案内を表示`, facts.length === 4 && facts.some((f) => f.includes(fact)) && hintBefore === 1 && hintAfter === 0, `${JSON.stringify(facts)} 案内 ${hintBefore}→${hintAfter}`)
   }
+
+  // 連携の前に見られる「結果の見本」と、作者の一言
+  for (const [l, made, banner] of [['', '個人開発者', '見本の結果です'], ['/en', 'solo cyclist-developer', 'example result'], ['/pt', 'desenvolvedor independente', 'exemplo de resultado']]) {
+    await page.goto(`${BASE}${l || '/'}`, { waitUntil: 'networkidle' })
+    const exHref = await page.getAttribute('[data-ga-id="example_result"]', 'href')
+    const madeCount = await page.getByText(made).count()
+    const xLinks = await page.locator('a[href="https://x.com/chari_oji_48"][target="_blank"]').count()
+    check(`トップ${l}: 結果の見本へのリンク・作者の一言と X（ファーストビューとフッター）`, exHref === `${l}/result?preview=allrounder&sex=male&example=1` && madeCount === 2 && xLinks === 2, `${exHref} 作者 ${madeCount} X ${xLinks}`)
+    await page.evaluate(() => localStorage.clear())
+    await page.goto(`${BASE}${exHref}`, { waitUntil: 'networkidle' })
+    const exBody = await page.locator('body').innerText()
+    const exShare = await page.locator(X_SHARE).count()
+    const exSaved = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('veloava')))
+    const backHref = await page.$$eval('a[href]', (as) => as.filter((a) => a.closest('main')).map((a) => a.getAttribute('href')))
+    check(`結果の見本${l}: 見本の案内・シェアのボタンなし・ブラウザに保存しない・トップへ戻れる`, exBody.toLowerCase().includes(banner.toLowerCase()) && exShare === 0 && exSaved.length === 0 && backHref.includes(l || '/'), `share=${exShare} saved=${exSaved} links=${backHref}`)
+  }
   await context.close()
 }
 
