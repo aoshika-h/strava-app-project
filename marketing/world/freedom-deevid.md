@@ -10,7 +10,8 @@
 | サニー（兄） | https://veloava.app/characters/weekend_male.png |
 | ソレイユ（妹） | https://veloava.app/characters/weekend_female.png |
 
-- DeeVid の参照画像（Reference / Omni Reference）に **2枚とも** 入れる。1枚目＝サニー、2枚目＝ソレイユの順にそろえると、プロンプトの「image 1 / image 2」と対応する
+- **先に `marketing/world/model-sheets.md` で2人の設定画（三面図）を作っておく**。場面の絵は、立ち絵2枚＋三面図2枚の4枚を参照画像に入れる（立ち絵だけだとディテールがずれる）
+- DeeVid の参照画像（Reference / Omni Reference）に **2人とも** 入れる。1枚目＝サニー、2枚目＝ソレイユの順にそろえると、プロンプトの「image 1 / image 2」と対応する
 - URL を直接貼れない画面なら、一度ブラウザで開いて保存してからアップロードする
 - 動画（Image to Video）にするときは、下の「静止画」で作った1枚を始まりの画像にして、「動画」のプロンプトで動きだけを書く
 
@@ -19,9 +20,9 @@
 立ち絵から書き起こした固定文。毎回同じ文を使うと絵がそろう。
 
 ```
-Two chibi-proportioned (about 2.5 heads tall) armored mecha cyclists, brother and sister, anime game-art style, clean thick line art, cel shading with glossy metal highlights. Keep both designs faithful to the reference images: image 1 is the brother, image 2 is the sister.
-Brother (image 1): pink vented road helmet with a silver-white sun-visor band (small sun emblem) and a wide pink cap brim; glowing magenta visor covering his whole face with a grey mouth guard; bulky pink and grey robotic armor with black joints and a white sun emblem on the chest; a pink satchel on his hip; a pink road bike with a pink front basket holding a white-and-blue water bottle. No hair visible.
-Sister (image 2): pink vented road helmet with a white sun-visor band (small sun emblem) and a pink brim; glowing pink visor covering her whole face, no visible eyes or mouth; one long pink ponytail with a pink ribbon at the base (not twin tails); slimmer pink and white robotic armor with black joints and a white sun emblem on the chest; pink frilly pleated skirt with white lace and a front bow; small pink pouch with an orange clasp on her right hip; white gloves; small four-pointed pink sparkles around her.
+Two chibi armored mecha cyclists, strictly about 2.5 heads tall (the helmet is as big as the whole body, short stubby limbs, small childlike bodies), brother and sister, anime game-art style, clean thick line art, cel shading with glossy metal highlights. Keep both designs faithful to the reference images: image 1 is the brother, image 2 is the sister.
+Brother (image 1): dusty pink vented road helmet with a silver-grey sun-visor band (small orange outline sun icon with a tiny smiling face, not filled) and a wide pink cap brim; glowing magenta visor covering his whole face with a grey mouth guard; bulky pink and grey robotic armor with black joints and a white sun emblem on the chest; dark grey mechanical fingers; a square pink satchel with an orange clasp on his hip; a pink road bike with a BOXY pink handlebar basket (white sun emblem on the front, not a wire basket) holding a white-and-blue water bottle. Stocky build, gritty weathered metal texture. No hair visible.
+Sister (image 2): bright pink vented road helmet with a white sun-visor band (small orange outline sun icon, not filled) and a pink brim; glowing pink visor covering her whole face, no visible eyes or mouth; one long pink ponytail with a pink ribbon at the base (not twin tails); slimmer pink and white robotic armor with black joints and a white sun emblem on the chest; pink frilly pleated skirt with white lace and a front bow; small pink pouch with an orange clasp on her right hip; white gloves; small four-pointed pink sparkles around her.
 Both faces stay fully hidden by their visors. No text, no logos.
 ```
 
