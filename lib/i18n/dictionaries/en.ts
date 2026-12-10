@@ -19,7 +19,8 @@ export const en: Dictionary = {
     badge: 'Strava ride analysis',
     titleLine1: 'Discover your',
     titleLine2: 'cyclist character',
-    lead: 'VeloAva analyzes your Strava rides and matches your riding style to one of 6 characters — based on power, riding style, frequency and elevation.',
+    lead: 'Climber, sprinter or weekend explorer? Connect Strava and VeloAva matches your rides to one of 6 cyclist characters — based on elevation, speed, distance, frequency and power.',
+    quickFacts: ['Free', 'No sign-up', 'Read-only', 'Disconnects automatically'],
     errors: {
       access_denied: 'Strava access was declined. Please try again.',
       no_code: 'We could not get an authorization code. Please try again.',
@@ -45,8 +46,9 @@ export const en: Dictionary = {
     privacy: 'Privacy policy',
   },
   starter: {
-    step1: '① Which type do you think you are?',
-    unknown: "Not sure / skip the guess",
+    step1: '① Start here: which type do you think you are?',
+    hint: 'Tap a character to continue — then pick a period',
+    unknown: 'No idea — skip the guess',
     step2: '② Pick a period and start!',
     yourGuess: 'Your guess: ',
     includePrivate: 'Include rides set to "Only You"',

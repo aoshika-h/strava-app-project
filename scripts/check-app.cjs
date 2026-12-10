@@ -451,6 +451,16 @@ async function checkCharacterPages(browser) {
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
   const topLinks = await page.$$eval('a[href]', (as) => as.map((a) => a.getAttribute('href')))
   check('トップ: タイプのカードからキャラ紹介と図鑑へリンク', topLinks.includes('/c/climber_male') && topLinks.includes('/c'), topLinks.join(' '))
+
+  // 診断を始める前の短い安心材料と、「まずキャラを選ぶ」案内（予想を選ぶまで期間ボタンが出ないため）
+  for (const [l, fact, hint] of [['', '会員登録なし', 'キャラを選ぶと'], ['/en', 'No sign-up', 'Tap a character'], ['/pt', 'Sem cadastro', 'Toque em um personagem']]) {
+    await page.goto(`${BASE}${l || '/'}`, { waitUntil: 'networkidle' })
+    const facts = await page.$$eval('[data-quick-facts] li', (lis) => lis.map((li) => li.textContent))
+    const hintBefore = await page.getByText(hint).count()
+    await page.locator('[data-ga-section="predict"] button[aria-pressed]').first().click()
+    const hintAfter = await page.getByText(hint).count()
+    check(`トップ${l}: 診断の手前に安心材料4つ・選ぶ前だけ案内を表示`, facts.length === 4 && facts.some((f) => f.includes(fact)) && hintBefore === 1 && hintAfter === 0, `${JSON.stringify(facts)} 案内 ${hintBefore}→${hintAfter}`)
+  }
   await context.close()
 }
 

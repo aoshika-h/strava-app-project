@@ -17,7 +17,8 @@ export const pt: Dictionary = {
     badge: 'Análise de dados do Strava',
     titleLine1: 'Descubra seu',
     titleLine2: 'personagem ciclista',
-    lead: 'O VeloAva analisa seus pedais no Strava e descobre qual dos 6 personagens combina com o seu jeito de pedalar — com base em potência, estilo, frequência e altimetria.',
+    lead: 'Escalador, sprinter ou ciclista de fim de semana? Conecte o Strava e o VeloAva descobre qual dos 6 personagens combina com seus pedais — com base em altimetria, velocidade, distância, frequência e potência.',
+    quickFacts: ['Grátis', 'Sem cadastro', 'Somente leitura', 'Desconecta automaticamente'],
     errors: {
       access_denied: 'A conexão com o Strava foi recusada. Tente de novo.',
       no_code: 'Não foi possível obter o código de autorização. Tente de novo.',
@@ -43,7 +44,8 @@ export const pt: Dictionary = {
     privacy: 'Política de privacidade',
   },
   starter: {
-    step1: '① Qual tipo você acha que é?',
+    step1: '① Comece aqui: qual tipo você acha que é?',
+    hint: 'Toque em um personagem para continuar — depois escolha o período',
     unknown: 'Não sei / pular o palpite',
     step2: '② Escolha o período e comece!',
     yourGuess: 'Seu palpite: ',
