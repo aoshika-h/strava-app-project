@@ -206,7 +206,8 @@ export default function ResultView({
           {/* next/link ではなく通常の <a> にして、ページを読み込み直す。結果ページのURL（?data=）はGAの初期化で消しているが、
               Link でページを読み込み直さずに移ると、GAの自動のページビューに前のURL（data 入り）が載るおそれがあるため */}
           <a
-            data-ga-event="retry_diagnosis"
+            // 見本のページでは「もう一度診断」ではないので計測の名前を付けない（見本は GA を計測しないので、どのみち送られない）
+            data-ga-event={isExample ? undefined : 'retry_diagnosis'}
             href={localePath(lang, '/')}
             className="inline-flex items-center gap-2 bg-white/8 hover:bg-white/12 border border-white/10 text-white/70 hover:text-white font-medium px-8 py-3 rounded-xl transition-colors text-sm"
           >
