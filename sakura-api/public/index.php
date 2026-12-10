@@ -949,6 +949,51 @@ function fetch_ga_location(array $config, int $days): array
 }
 
 /**
+ * 流入元（参照元・メディア・キャンペーン）別のセッション・ユーザーと、診断開始ユーザー数。
+ * X のプロフィールや投稿のリンクに UTM（utm_source=x など）を付けると、ここで分かれて出る。
+ * キャンペーン名は VeloAva が決めた固定の文字列（user_share / owner_post / profile など）だけで、診断結果は入らない。
+ * X のアプリ内ブラウザは参照元を渡さないことが多く、UTM がないと (direct) に入る
+ */
+function fetch_ga_sources(array $config, int $days): array
+{
+    $dims = [['name' => 'sessionSource'], ['name' => 'sessionMedium'], ['name' => 'sessionCampaignName']];
+    [$sessions, $diag] = ga_batch_reports($config, [
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => $dims,
+            'metrics' => [['name' => 'sessions'], ['name' => 'totalUsers'], ['name' => 'newUsers']],
+            'orderBys' => [['metric' => ['metricName' => 'sessions'], 'desc' => true]],
+            'limit' => 30,
+        ],
+        [
+            'dateRanges' => ga_date_range($days),
+            'dimensions' => $dims,
+            'metrics' => [['name' => 'totalUsers']],
+            'dimensionFilter' => ga_event_filter(['diagnosis_start']),
+        ],
+    ]);
+    $diagBy = ga_rows($diag);
+    $out = [];
+    foreach (ga_rows($sessions) as $key => [$sess, $users, $new]) {
+        [$source, $medium, $campaign] = array_pad(explode('|', (string) $key, 3), 3, '');
+        $out[] = [
+            'source' => $source,
+            'medium' => $medium,
+            'campaign' => $campaign,
+            'sessions' => $sess,
+            'users' => $users,
+            'new_users' => $new,
+            'diagnosis_start_users' => $diagBy[$key][0] ?? 0,
+        ];
+    }
+    return [
+        'days' => $days,
+        'note' => 'source/medium/campaign はセッションの最初の流入元。X の UTM は source=x・medium=social（campaign: user_share＝ユーザーのシェア、owner_post＝開発者の投稿、profile＝開発者のプロフィール）。t.co は UTM なしの X のリンク。X のアプリ内ブラウザは参照元を渡さないことが多く、UTM がないと (direct)/(none) に入る',
+        'sources' => $out,
+    ];
+}
+
+/**
  * ページ別の閲覧と、入口になったページ（ランディングページ）。
  * キャラ紹介ページ /c/{キャラ}_{性別}（/en/c/...・/pt/c/... も）はページ別にすると診断結果のキャラ別の集計になるため
  * （Strava API Policy 5.4）、ページ別では取らず、除外したうえで合計を別に1行として出す。図鑑 /c はキャラを含まないのでページ別に出す。
@@ -1240,6 +1285,14 @@ function mcp_tools(): array
             'annotations' => $readOnly,
         ],
         [
+            'name' => 'ga_sources',
+            'title' => 'VeloAva 流入元別の利用（GA4）',
+            'description' => '流入元（source / medium / campaign）別のセッション・ユーザー・新規ユーザー・診断開始ユーザー数（上位30）。'
+                . 'X からの流入は source=x（UTM 付き）や t.co（UTM なし）で分かる。キャンペーン名は固定の文字列だけで、診断結果は入らない。',
+            'inputSchema' => ['type' => 'object', 'properties' => ['days' => $days(7)]],
+            'annotations' => $readOnly,
+        ],
+        [
             'name' => 'ga_pages',
             'title' => 'VeloAva ページ別の閲覧と入口（GA4）',
             'description' => 'ページ別の閲覧数・ユーザー数（上位30）と、入口になったページ（ランディングページ）別のセッション・ユーザー数。'
@@ -1293,6 +1346,8 @@ function mcp_call_tool(array $config, string $name, array $args): array
             return fetch_ga_predicted_types($config, parse_days($args['days'] ?? null, 28));
         case 'ga_location':
             return fetch_ga_location($config, parse_days($args['days'] ?? null, 28));
+        case 'ga_sources':
+            return fetch_ga_sources($config, parse_days($args['days'] ?? null, 7));
         case 'ga_pages':
             return fetch_ga_pages($config, parse_days($args['days'] ?? null, 7));
         case 'ga_sections':
@@ -1458,6 +1513,8 @@ try {
         send_json(200, fetch_ga_predicted_types($config, parse_days($days, 28)));
     } elseif ($requestPath === '/ga/location') {
         send_json(200, fetch_ga_location($config, parse_days($days, 28)));
+    } elseif ($requestPath === '/ga/sources') {
+        send_json(200, fetch_ga_sources($config, parse_days($days, 7)));
     } elseif ($requestPath === '/ga/pages') {
         send_json(200, fetch_ga_pages($config, parse_days($days, 7)));
     } elseif ($requestPath === '/ga/sections') {

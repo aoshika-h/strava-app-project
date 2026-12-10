@@ -29,6 +29,9 @@ function ChangelogList({ entries, formatDate }: { entries: ChangelogEntry[]; for
 }
 
 // canonical と別言語版（hreflang）。タイトル・説明・OGP は layout.tsx の既定のまま
+
+// 作者の X（誰が作ったか分かるように。プロフィールから VeloAva へのリンクもある）。トップは結果を含まないので、外部リンクにしてよい
+const OWNER_X_URL = 'https://x.com/chari_oji_48'
 export function generateMetadata({ params }: { params: { lang: string } }): Metadata {
   return { alternates: pageAlternates(requireLocale(params.lang), '/') }
 }
@@ -127,7 +130,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-white/60">{t.home.madeBy}</p>
+          <p className="mt-4 text-xs text-white/60">{t.home.madeBy} · <a href={OWNER_X_URL} target="_blank" rel="noopener noreferrer" data-ga-event="ui_click" data-ga-id="maker_x" className="inline-block py-1.5 underline underline-offset-2 hover:text-white">@chari_oji_48</a></p>
           <Link href={localePath(lang, '/privacy')} data-ga-event="ui_click" data-ga-id="trust_privacy_link" className="mt-3 inline-block py-1.5 text-xs text-white/55 underline underline-offset-2 hover:text-white/70">
             {t.home.readPrivacy}
           </Link>
@@ -216,7 +219,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
           )}
         </section>
         <p>{t.home.footerNote}</p>
-        <p className="mt-1">{t.home.madeBy}</p>
+        <p className="mt-1">{t.home.madeBy} · <a href={OWNER_X_URL} target="_blank" rel="noopener noreferrer" data-ga-event="ui_click" data-ga-id="footer_maker_x" className="inline-block py-1.5 underline underline-offset-2 hover:text-white">@chari_oji_48</a></p>
         <Link href={localePath(lang, '/privacy')} data-ga-event="ui_click" data-ga-id="privacy_link" className="mt-1 inline-block py-1.5 hover:text-white/80 transition-colors underline underline-offset-2">
           {t.home.privacy}
         </Link>
