@@ -134,6 +134,16 @@ async function run(browser) {
     await page.close()
   }
 
+  // 作者の X へのリンク（安心材料の下とフッター）: ui_click の button_id で場所を分ける
+  for (const id of ['maker_x', 'footer_maker_x']) {
+    const { page, pushes } = await openPage(browser, '/en')
+    await page.route('https://x.com/**', (r) => r.fulfill({ status: 200, body: '' }))
+    await page.click(`[data-ga-id="${id}"]`, { noWaitAfter: true })
+    await page.waitForTimeout(300)
+    const e = pushes.find((p) => p[0] === 'event' && p[1] === 'ui_click')
+    check(`トップ: 作者の X へのリンクで ui_click（button_id=${id}）`, e?.[2]?.button_id === id, show(pushes))
+    await page.close()
+  }
   // 結果の見本: トップのリンクで ui_click（button_id=example_result）、見本のページは GA を計測しない（config を呼ばない）
   {
     const { page, pushes } = await openPage(browser, '/')
