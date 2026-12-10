@@ -23,12 +23,15 @@ export default function ResultView({
   result,
   insights,
   isPreview = false,
+  isExample = false,
   ownerShare = false,
 }: {
   lang: Locale
   result: AnalysisResult
   insights: string[]
   isPreview?: boolean
+  // トップの「結果の見本」から開いたとき（プレビューの一種）。見本と分かる表示にし、シェアのボタンは出さない
+  isExample?: boolean
   ownerShare?: boolean
 }) {
   const t = getDictionary(lang)
@@ -61,7 +64,15 @@ export default function ResultView({
     <main className="min-h-screen bg-[#0A0A0F] text-white">
 
       {/* プレビューバナー */}
-      {isPreview && (
+      {isExample ? (
+        <div className="bg-orange-500/15 border-b border-orange-500/30 text-orange-300 text-sm text-center px-4 py-3">
+          <p>{t.result.exampleBanner}</p>
+          {/* 見本のページは GA を計測しないので、ここのクリックは数えない。通常の <a> でトップを読み込み直す */}
+          <a href={localePath(lang, '/')} className="mt-1 inline-block py-1.5 font-bold text-white underline underline-offset-2">
+            {t.result.exampleCta}
+          </a>
+        </div>
+      ) : isPreview && (
         <div className="bg-yellow-500/20 border-b border-yellow-500/30 text-yellow-400 text-xs text-center py-2 tracking-widest">
           {t.result.preview}
         </div>
@@ -81,6 +92,8 @@ export default function ResultView({
           sex={result.sex}
           predicted={predicted}
           ownerShare={ownerShare}
+          // 見本ではシェアのボタンを出さない（見本のキャラを自分の結果としてシェアされると、シェアの計測が狂うため）
+          showActions={!isExample}
         />
         </div>
 
@@ -197,7 +210,7 @@ export default function ResultView({
             href={localePath(lang, '/')}
             className="inline-flex items-center gap-2 bg-white/8 hover:bg-white/12 border border-white/10 text-white/70 hover:text-white font-medium px-8 py-3 rounded-xl transition-colors text-sm"
           >
-            {t.result.retry}
+            {isExample ? t.result.exampleCta : t.result.retry}
           </a>
         </div>
       </div>

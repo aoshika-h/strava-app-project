@@ -32,6 +32,9 @@ export const en: Dictionary = {
       'VeloAva disconnects from Strava automatically after the diagnosis (you can check it is gone under Strava "Settings → My Apps")',
       'Read-only. We never post or change anything. Activities set to "Only You" are read only if you tick the box',
     ],
+    // 連携の前に結果の見本（プレビューモード）を見せるリンクと、作者の一言（誰が作ったか分かるように）
+    exampleLink: 'See an example result →',
+    madeBy: 'Made by a solo cyclist-developer in Japan 🇯🇵',
     readPrivacy: 'Read the privacy policy',
     typesTitle: '6 cyclist types',
     howTitle: 'How it works',
@@ -62,6 +65,9 @@ export const en: Dictionary = {
     period: 'Period: ',
   },
   result: {
+    // トップの「結果の見本」から開いたとき（?preview=...&example=1）
+    exampleBanner: 'This is an example result. Connect Strava to get yours',
+    exampleCta: 'Try it with your rides →',
     preview: '⚡ PREVIEW MODE — test display',
     totalDistance: 'Total distance',
     avgDistance: 'Avg distance',

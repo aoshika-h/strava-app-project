@@ -107,6 +107,16 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
           {/* タイプ予想 → 期間選択（Strava連携） */}
           <DiagnosisStarter lang={lang} />
 
+          {/* 連携の前に、どんな結果が出るかを見られるように（プレビューモードの結果ページ。GA は計測しない） */}
+          <a
+            href={`${localePath(lang, '/result')}?preview=allrounder&sex=male&example=1`}
+            data-ga-event="ui_click"
+            data-ga-id="example_result"
+            className="mt-6 inline-block py-1.5 text-sm font-bold text-orange-300 underline underline-offset-4 hover:text-orange-200"
+          >
+            {t.home.exampleLink}
+          </a>
+
           {/* 連携をためらう人向けの安心材料 */}
           <ul className="mt-8 mx-auto max-w-md space-y-2 text-left text-sm text-white/60" data-ga-section="trust">
             {/* 文言は辞書、アイコンだけここで並べる。map の第2引数 i は何番目か（0から） */}
@@ -117,6 +127,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-xs text-white/60">{t.home.madeBy}</p>
           <Link href={localePath(lang, '/privacy')} data-ga-event="ui_click" data-ga-id="trust_privacy_link" className="mt-3 inline-block py-1.5 text-xs text-white/55 underline underline-offset-2 hover:text-white/70">
             {t.home.readPrivacy}
           </Link>
@@ -205,6 +216,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
           )}
         </section>
         <p>{t.home.footerNote}</p>
+        <p className="mt-1">{t.home.madeBy}</p>
         <Link href={localePath(lang, '/privacy')} data-ga-event="ui_click" data-ga-id="privacy_link" className="mt-1 inline-block py-1.5 hover:text-white/80 transition-colors underline underline-offset-2">
           {t.home.privacy}
         </Link>

@@ -10,7 +10,7 @@ import type { Locale } from '@/lib/i18n/config'
 // 結果ページに渡すデータの型。status の値によって中身が変わる（判別可能なユニオン型）
 // status === 'ok' を確かめると、TypeScript が result や insights があると分かってくれる
 export type ResultPageData =
-  | { status: 'ok'; result: AnalysisResult; insights: string[]; isPreview: boolean }
+  | { status: 'ok'; result: AnalysisResult; insights: string[]; isPreview: boolean; isExample: boolean }
   | { status: 'missing' }
   | { status: 'invalid' }
 
@@ -43,15 +43,17 @@ export function decodeResult(encoded: string): AnalysisResult | null {
 // ?preview=climber&sex=female でモックデータを表示する（?data= より優先）
 // 引数の `data?: string` の ? は「無いこともある」。URL のクエリはどれも省略されうる
 // locale は一言コメントの言語（診断結果そのものは言語に関係なく同じ）
-export function getResultPageData(params: { data?: string; preview?: string; sex?: string }, locale: Locale): ResultPageData {
+// &example=1 はトップの「結果の見本」から開いたとき。見本と分かる表示にする（名前は画面に出ないので見本用のまま）
+export function getResultPageData(params: { data?: string; preview?: string; sex?: string; example?: string }, locale: Locale): ResultPageData {
   if (isCharacterId(params.preview)) {
     const sex: Sex = params.sex === 'female' ? 'female' : 'male'
+    const isExample = params.example === '1'
     const result = buildPreviewResult(params.preview, sex)
-    return { status: 'ok', result, insights: buildInsights(result, locale), isPreview: true }
+    return { status: 'ok', result, insights: buildInsights(result, locale), isPreview: true, isExample }
   }
   if (!params.data) return { status: 'missing' }
   const result = decodeResult(params.data)
-  return result ? { status: 'ok', result, insights: buildInsights(result, locale), isPreview: false } : { status: 'invalid' }
+  return result ? { status: 'ok', result, insights: buildInsights(result, locale), isPreview: false, isExample: false } : { status: 'invalid' }
 }
 
 function buildPreviewResult(characterId: CharacterId, sex: Sex): AnalysisResult {
