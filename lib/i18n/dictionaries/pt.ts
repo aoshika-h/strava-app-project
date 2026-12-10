@@ -17,8 +17,8 @@ export const pt: Dictionary = {
     badge: 'Análise de dados do Strava',
     titleLine1: 'Descubra seu',
     titleLine2: 'personagem ciclista',
-    lead: 'Escalador, sprinter ou ciclista de fim de semana? Conecte o Strava e o VeloAva descobre qual dos 6 personagens combina com seus pedais — com base em altimetria, velocidade, distância, frequência e potência.',
-    quickFacts: ['Grátis', 'Sem cadastro', 'Somente leitura', 'Desconecta automaticamente'],
+    lead: 'Escalador, sprinter ou ciclista de domingo? Conecte o Strava e o VeloAva descobre qual dos 6 personagens combina com seus pedais — com base em altimetria, velocidade, distância, frequência e potência.',
+    quickFacts: ['Grátis', 'Sem cadastro', 'Somente leitura', 'Desconecta após a análise'],
     errors: {
       access_denied: 'A conexão com o Strava foi recusada. Tente de novo.',
       no_code: 'Não foi possível obter o código de autorização. Tente de novo.',

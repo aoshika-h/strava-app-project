@@ -19,8 +19,8 @@ export const en: Dictionary = {
     badge: 'Strava ride analysis',
     titleLine1: 'Discover your',
     titleLine2: 'cyclist character',
-    lead: 'Climber, sprinter or weekend explorer? Connect Strava and VeloAva matches your rides to one of 6 cyclist characters — based on elevation, speed, distance, frequency and power.',
-    quickFacts: ['Free', 'No sign-up', 'Read-only', 'Disconnects automatically'],
+    lead: 'Climber, sprinter or Sunday rider? Connect Strava and VeloAva matches your rides to one of 6 cyclist characters — based on elevation, speed, distance, frequency and power.',
+    quickFacts: ['Free', 'No sign-up', 'Read-only', 'Disconnects after analysis'],
     errors: {
       access_denied: 'Strava access was declined. Please try again.',
       no_code: 'We could not get an authorization code. Please try again.',

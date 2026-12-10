@@ -75,7 +75,7 @@ export default function HomePage({ params, searchParams }: { params: { lang: str
             <span>{t.home.badge}</span>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-black mb-5 md:mb-6 leading-tight">
+          <h1 className="text-[clamp(1.625rem,7.8vw,2.25rem)] md:text-6xl font-black mb-5 md:mb-6 leading-tight">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">
               VeloAva
             </span>
